@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { cpSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 
 const firma = JSON.parse(readFileSync(new URL('./src/inhalte/firma.json', import.meta.url), 'utf8'));
 
@@ -14,11 +14,17 @@ const redaktion = {
       mkdirSync(nach, { recursive: true });
       for (const d of readdirSync(von)) if (/(^|\.)decap-cms\.js$/.test(d)) cpSync(new URL(d, von), new URL(d, nach));
     },
+    // In der Vorschau auf GitHub Pages gibt es keinen Anmeldedienst, dort bleibt die Redaktion weg.
+    'astro:build:done': ({ dir }) => {
+      if (process.env.BASIS) rmSync(new URL('./admin/', dir), { recursive: true, force: true });
+    },
   },
 };
 
+// Für eine Vorschau an anderer Stelle: SEITE=https://name.github.io BASIS=/ordner npm run build
 export default defineConfig({
-  site: firma.domain,
+  site: process.env.SEITE || firma.domain,
+  base: process.env.BASIS || '/',
   trailingSlash: 'always',
   integrations: [sitemap({ filter: (s) => !/\/(admin|impressum|datenschutz)\//.test(s) }), redaktion],
 });

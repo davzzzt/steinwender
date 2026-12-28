@@ -8,7 +8,7 @@ const punkte = [
   ['Unternehmen', '/unternehmen/'],
   ['Kontakt', '/kontakt/'],
 ];
-const hier = Astro.url.pathname;
+const hier = Astro.url.pathname.replace(import.meta.env.BASE_URL, '/');
 ---
 
 <header class="kopf" style={`background:${grund}`}>

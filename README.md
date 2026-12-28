@@ -37,6 +37,10 @@ Anleitungen: [Inhalte pflegen](docs/redaktion.md) und [Corporate Design verwende
 
 **Muster:** alle Projekte, Personen, Telefonnummern, Bürozeiten, Bankdaten, die Texte und die Jahreszahlen in der Geschichte nach 1995.
 
+## Vorschau auf GitHub Pages
+
+Jede Änderung auf `main` baut die Website neu und veröffentlicht sie unter `https://<konto>.github.io/<repository>/`. Dafür einmalig unter Settings, Pages, Source „GitHub Actions“ auswählen. Die Vorschau enthält das Redaktionssystem nicht, weil dort der Anmeldedienst fehlt.
+
 ## Vor dem Start
 
 - [ ] Musterinhalte ersetzen, auch in `corporate-design/` (danach `npm run cd`)

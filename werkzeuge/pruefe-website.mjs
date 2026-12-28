@@ -1,5 +1,6 @@
 // Prüft den fertigen Build: Links, SEO, Barrierefreiheit (axe), Bedienung, seitliches Scrollen.
 // Aufruf: npm run build && npm test
+// Mit Unterordner: BASIS=/ordner npm run build && BASIS=/ordner npm test
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -7,12 +8,15 @@ import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 
 const dist = new URL('../dist', import.meta.url).pathname;
+const ordner = (process.env.BASIS ?? '').replace(/\/$/, '');
 const fehler = [];
 const axeFunde = new Map(); // je Regel gesammelt, sonst wird die Ausgabe unlesbar
 const pruefe = (ok, text) => ok || fehler.push(text);
 const typ = { '.html': 'text/html', '.svg': 'image/svg+xml', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'text/xml', '.txt': 'text/plain', '.webp': 'image/webp' };
 const datei = (url) => {
-  let p = join(dist, decodeURIComponent(new URL(url, 'http://x').pathname));
+  const pfad = decodeURIComponent(new URL(url, 'http://x').pathname);
+  if (!pfad.startsWith(ordner + '/')) return null; // außerhalb der Website
+  let p = join(dist, pfad.slice(ordner.length));
   if (existsSync(p) && statSync(p).isDirectory()) p = join(p, 'index.html');
   return existsSync(p) ? p : null;
 };
@@ -23,7 +27,7 @@ const server = createServer((q, a) => {
 }).listen(0);
 const basis = `http://localhost:${server.address().port}`;
 
-const seiten = readdirSync(dist, { recursive: true }).filter((f) => f.endsWith('.html') && !f.startsWith('admin')).map((f) => '/' + f.replace(/index\.html$/, ''));
+const seiten = readdirSync(dist, { recursive: true }).filter((f) => f.endsWith('.html') && !f.startsWith('admin')).map((f) => ordner + '/' + f.replace(/index\.html$/, ''));
 const entwurf = JSON.parse(readFileSync(new URL('../src/inhalte/firma.json', import.meta.url), 'utf8')).entwurf;
 
 // 1. Statische Prüfung
@@ -35,7 +39,9 @@ for (const s of seiten) {
   pruefe(b && b.length >= 20 && b.length <= 170, `${s}: Beschreibung hat ${b?.length} Zeichen`);
   pruefe(!texte.has(b), `${s}: Beschreibung doppelt mit ${texte.get(b)}`); texte.set(b, s);
   pruefe((h.match(/<h1[\s>]/g) ?? []).length === 1, `${s}: nicht genau eine h1`);
-  pruefe(h.includes('rel="canonical"'), `${s}: canonical fehlt`);
+  const kanonisch = h.match(/rel="canonical" href="([^"]+)"/)?.[1];
+  pruefe(s.endsWith('/404.html') || (kanonisch && datei(kanonisch)), `${s}: canonical fehlt oder zeigt daneben: ${kanonisch}`);
+  pruefe(!ordner || /aria-current/.test(h) || !/\/(team|kontakt|unternehmen|leistungen|referenzen)\//.test(s), `${s}: aktueller Menüpunkt nicht markiert`);
   if (entwurf) pruefe(h.includes('noindex'), `${s}: Entwurf ohne noindex`);
   for (const [, j] of h.matchAll(/ld\+json">(.*?)<\/script>/gs)) try { JSON.parse(j); } catch { fehler.push(`${s}: strukturierte Daten ungültig`); }
   for (const [, u] of h.matchAll(/(?:href|src)="(\/[^"#]*)/g)) pruefe(datei(u), `${s}: Ziel fehlt: ${u}`);
@@ -65,31 +71,31 @@ const aufgaben = [
     for (const v of (await p.evaluate(() => axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] }))).violations) axeFunde.set(v.id, [...(axeFunde.get(v.id) ?? [`${v.help}: ${v.nodes[0].html.slice(0, 140)}`]), s]);
   }))),
   () => mitSeite({ ...handy, name: 'Menü' }, async (p) => {
-    await p.goto(basis + '/');
+    await p.goto(basis + ordner + '/');
     await p.getByRole('button', { name: 'Menü öffnen' }).click();
     await p.locator('#navigation').getByRole('link', { name: 'Team' }).click();
     await p.waitForURL('**/team/');
   }),
   () => mitSeite({ ...desktop, name: 'Filter' }, async (p) => {
-    await p.goto(basis + '/referenzen/');
+    await p.goto(basis + ordner + '/referenzen/');
     const karten = p.locator('.liste > article:visible');
     const alle = await karten.count();
     await p.getByRole('button', { name: 'Montangeologie' }).click();
     const n = await karten.count();
     pruefe(n > 0 && n < alle, `Filter zeigt ${n} von ${alle}`);
     pruefe((await p.locator('.anzahl').textContent()).startsWith(String(n)), 'Filter: Anzahl stimmt nicht');
-    await p.goto(basis + '/referenzen/#altlasten-sanierung');
+    await p.goto(basis + ordner + '/referenzen/#altlasten-sanierung');
     pruefe((await p.locator('button[aria-pressed=true]').textContent()).includes('Altlasten'), 'Filter aus der Adresse greift nicht');
   }),
   () => mitSeite({ ...desktop, name: 'Profil' }, async (p) => {
-    await p.goto(basis + '/team/');
+    await p.goto(basis + ordner + '/team/');
     await p.getByRole('button', { name: /^Zur Person/ }).first().click();
     await p.locator('dialog[open]').waitFor();
     await p.keyboard.press('Escape');
     pruefe((await p.locator('dialog[open]').count()) === 0, 'Profil schließt nicht mit Escape');
   }),
   () => mitSeite({ ...desktop, name: 'Profilschnitt' }, async (p) => {
-    await p.goto(basis + '/');
+    await p.goto(basis + ordner + '/');
     await p.mouse.move(1280 * 0.42, 560);
     await p.waitForTimeout(400);
     const o = await p.evaluate(() => [...document.querySelectorAll('.zone')].map((z) => +getComputedStyle(z).opacity));

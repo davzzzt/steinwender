@@ -16,7 +16,7 @@ interface Props {
 const { titel, beschreibung, bild = '/og/start.png', grund = 'var(--weiss)', pfad = [], index = true } = Astro.props;
 const firma = await ladeFirma();
 const url = new URL(Astro.url.pathname, Astro.site);
-const abs = (p: string) => new URL(p, Astro.site).href;
+const abs = (p: string) => new URL(import.meta.env.BASE_URL.replace(/\/$/, '') + p, Astro.site).href;
 const seitentitel = titel ? `${titel} | Steinwender & Partner` : 'Steinwender & Partner | Ingenieurbüro in Wien';
 const anschrift = (a: typeof firma.buero) => ({ '@type': 'PostalAddress', streetAddress: a.strasse, postalCode: a.plz, addressLocality: a.ort, addressCountry: 'AT' });
 const daten: object[] = [
