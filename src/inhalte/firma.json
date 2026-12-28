@@ -1,0 +1,15 @@
+{
+  "entwurf": true,
+  "name": "Dipl.-Ing. Steinwender & Partner GmbH",
+  "zusatz": "Consulting and Engineering Gesellschaft",
+  "gegruendet": 1995,
+  "domain": "https://www.steinwender-partner.com",
+  "email": "office@steinwender-partner.com",
+  "telefon": "+43 1 000 00 00",
+  "buero": { "strasse": "Stutterheimstraße 16-18/1/14B", "plz": "1150", "ort": "Wien" },
+  "sitz": { "strasse": "Melkergasse 3/2/5", "plz": "2514", "ort": "Traiskirchen" },
+  "firmenbuch": "FN 132392w",
+  "gericht": "Landesgericht Wiener Neustadt",
+  "uid": "ATU 40852403",
+  "zeiten": "Montag bis Donnerstag 8 bis 16 Uhr, Freitag 8 bis 12 Uhr"
+}

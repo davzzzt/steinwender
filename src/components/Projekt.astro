@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { bereiche } from '../lib/marke';
+import { trennen } from '../lib/daten';
+import Signatur from './Signatur.astro';
+interface Props { projekt: CollectionEntry<'projekte'>; ebene?: 'h2' | 'h3'; gross?: boolean }
+const { projekt: { id, data }, ebene: H = 'h3', gross = false } = Astro.props;
+---
+
+<article class:list={['projekt', { gross }]} data-bereiche={data.bereiche.join(' ')}>
+  <div class="bild">
+    {data.bild
+      ? <Image src={data.bild} alt="" widths={[480, 800, 1200]} sizes={gross ? '(min-width: 900px) 760px, 100vw' : '(min-width: 900px) 400px, 100vw'} />
+      : <img src={`/grafik/karte/${id}.svg`} alt="" width="1200" height="800" loading="lazy" />}
+  </div>
+  <div class="text">
+    <H><a href={`/referenzen/${id}/`}>{trennen(data.titel)}</a></H>
+    <p>{data.kurz}</p>
+    <p class="leise">{data.ort}, {data.zeitraum}</p>
+    <ul>{data.bereiche.map((b) => <li><Signatur id={b} />{trennen(bereiche[b].kurz)}</li>)}</ul>
+  </div>
+</article>
+
+<style>
+  .projekt { position: relative; display: flex; flex-direction: column; gap: 1.1rem; }
+  .bild { overflow: hidden; aspect-ratio: 3 / 2; background: var(--kalk); }
+  .bild img { width: 100%; height: 100%; object-fit: cover; transition: scale .5s; }
+  .projekt:hover .bild img { scale: 1.035; }
+  .text { display: grid; gap: .45rem; }
+  a { color: inherit; text-decoration: none; }
+  a::after { content: ''; position: absolute; inset: 0; }
+  .projekt:hover a { text-decoration: underline; text-decoration-color: var(--steinrot); text-decoration-thickness: 3px; }
+  ul { display: grid; gap: .4rem; margin-top: .35rem; font-size: 1rem; line-height: 1.25; }
+  li { display: flex; align-items: center; gap: .7rem; }
+  li :global(.signatur) { width: 2.2rem; height: 1.45rem; border-width: 1.5px; }
+  @media (min-width: 900px) {
+    .gross { display: grid; grid-template-columns: 1.75fr 1fr; gap: 2.25rem; align-items: end; }
+    .gross h3 { font-size: 2rem; line-height: 1.1; }
+    .gross .bild { aspect-ratio: 16 / 9; }
+  }
+</style>

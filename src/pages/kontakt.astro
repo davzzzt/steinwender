@@ -1,0 +1,59 @@
+---
+import { getEntry } from 'astro:content';
+import Basis from '../layouts/Basis.astro';
+import Signatur from '../components/Signatur.astro';
+import type { BereichId } from '../lib/marke';
+import { firma as ladeFirma, leistungen, tel, trennen, vollerName } from '../lib/daten';
+const f = await ladeFirma();
+const zeilen = await Promise.all((await leistungen()).map(async (l) => ({ l, p: l.data.ansprechperson && (await getEntry(l.data.ansprechperson)) })));
+const karte = `https://www.openstreetmap.org/search?query=${encodeURIComponent('Stutterheimstraße 16, 1150 Wien')}`;
+---
+
+<Basis titel="Kontakt" beschreibung="Steinwender & Partner in 1150 Wien: Telefon, E-Mail, Adresse und die direkte Ansprechperson für jeden Fachbereich." grund="var(--himmel)" pfad={[{ name: 'Kontakt', url: '/kontakt/' }]}>
+  <header>
+    <div class="innen">
+      <div class="direkt">
+        <h1>Kontakt</h1>
+        <p class="gross"><a href={tel(f.telefon)}>{f.telefon}</a></p>
+        <p class="gross"><a href={`mailto:${f.email}`}>{f.email}</a></p>
+        <p>{f.zeiten}</p>
+      </div>
+      <div class="orte"><address><h2>Büro</h2>{f.buero.strasse}<br />{f.buero.plz} {f.buero.ort}<br /><a href={karte} rel="noopener">Auf der Karte zeigen</a></address>
+      <address><h2>Firmensitz</h2>{f.sitz.strasse}<br />{f.sitz.plz} {f.sitz.ort}</address></div>
+    </div>
+  </header>
+  <section class="band">
+    <div class="innen">
+      <h2>Wer hilft bei welchem Thema?</h2>
+      <ul>
+        {zeilen.map(({ l, p }) => (
+          <li>
+            <a class="thema" href={`/leistungen/${l.id}/`}><Signatur id={l.id as BereichId} /><span>{trennen(l.data.titel)}</span></a>
+            {p && <><strong>{vollerName(p.data)}</strong>{p.data.telefon && <a href={tel(p.data.telefon)}>{p.data.telefon}</a>}{p.data.email && <a href={`mailto:${p.data.email}`}>{p.data.email}</a>}</>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Basis>
+
+<style>
+  header { background: var(--himmel); }
+  header .innen { display: grid; grid-template-columns: 1fr 1.15fr; gap: 2rem 3rem; align-items: end; padding-block: clamp(2rem, 5vw, 4rem) clamp(2.5rem, 6vw, 5rem); }
+  .direkt { display: grid; gap: .5rem; }
+  h1 { margin-bottom: 1rem; }
+  .gross { font-size: clamp(1.3rem, 1rem + 1.3vw, 1.9rem); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  address { font-style: normal; border-left: 5px solid var(--steinrot); padding-left: 1.25rem; }
+  .orte { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.75rem 2.5rem; }
+  address h2 { font-size: 1.3rem; margin-bottom: .4rem; }
+  section h2 { margin-bottom: 1.75rem; }
+  li { display: grid; grid-template-columns: 2.2fr 1.5fr 1fr 1.6fr; gap: .25rem 1.5rem; align-items: center; padding-block: .95rem; border-top: 1px solid var(--basalt); }
+  li:last-child { border-bottom: 1px solid var(--basalt); }
+  .thema { display: flex; align-items: center; gap: 1rem; color: inherit; font-size: 1.25rem; font-weight: 700; line-height: 1.2; text-decoration: none; }
+  .thema:hover { text-decoration: underline; }
+  @media (max-width: 900px) {
+    header .innen { grid-template-columns: 1fr; }
+    li { grid-template-columns: 1fr; padding-block: 1.25rem; }
+    li > :not(.thema) { margin-left: 3.9rem; }
+  }
+</style>

@@ -1,0 +1,19 @@
+{
+  "titel": "Ein Büro, sechs Fachbereiche",
+  "einleitung": "Steinwender & Partner verbindet seit 1995 Land- und Forstwirtschaft mit Ökologie und Geologie. Wir arbeiten für Betriebe, Gemeinden, Infrastrukturunternehmen und Behörden.",
+  "grundsaetze": [
+    { "titel": "Fachlich eigenständig", "text": "Unsere Gutachten halten einer Prüfung stand, auch wenn das Ergebnis unbequem ist. Annahmen und Unsicherheiten legen wir offen." },
+    { "titel": "Im Gelände zu Hause", "text": "Wer den Bericht schreibt, war vor Ort. Das spart Rückfragen und führt zu Maßnahmen, die sich umsetzen lassen." },
+    { "titel": "Verständlich formuliert", "text": "Wir schreiben so, dass Behörde, Grundeigentümer und Bauleitung denselben Text gleich verstehen." }
+  ],
+  "geschichteTitel": "Schicht für Schicht gewachsen",
+  "geschichteHinweis": "Jahre und Ereignisse nach 1995 sind Musterinhalte.",
+  "geschichte": [
+    { "jahr": "Heute", "text": "Sechs Fachbereiche unter einem Dach, mit Büro in Wien und Firmensitz in Traiskirchen.", "signatur": "schotter" },
+    { "jahr": "2018", "text": "Digitale Geländeaufnahme und GIS werden Standard in allen Projekten.", "signatur": "ton" },
+    { "jahr": "2009", "text": "Der Fachbereich Altlasten und Sanierungen kommt hinzu.", "signatur": "sand" },
+    { "jahr": "2001", "text": "Montangeologie und Hydrogeologie werden eigene Fachbereiche.", "signatur": "kalkstein" },
+    { "jahr": "1995", "text": "Gründung des Ingenieurbüros.", "signatur": "fels" }
+  ],
+  "beschreibung": "Steinwender & Partner: Ingenieurbüro mit sechs Fachbereichen von der Forstwirtschaft bis zur Altlastensanierung. Grundsätze und Geschichte seit 1995."
+}

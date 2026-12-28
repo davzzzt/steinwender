@@ -1,0 +1,59 @@
+---
+import Basis from '../../layouts/Basis.astro';
+import Projekt from '../../components/Projekt.astro';
+import Signatur from '../../components/Signatur.astro';
+import { bereiche, type BereichId } from '../../lib/marke';
+import { projekte, trennen } from '../../lib/daten';
+const p = await projekte();
+const ids = (Object.keys(bereiche) as BereichId[]).filter((b) => p.some((e) => e.data.bereiche.includes(b)));
+---
+
+<Basis titel="Referenzen" beschreibung="Ausgewählte Projekte von Steinwender & Partner: Rekultivierung, Grundwassermodelle, Umweltverträglichkeit, Abbauplanung, Sanierung und Bauaufsicht." pfad={[{ name: 'Referenzen', url: '/referenzen/' }]}>
+  <div class="innen kopfteil">
+    <h1>Referenzen</h1>
+    <p class="vorspann">Projekte aus allen Fachbereichen. Filtern Sie nach dem Thema, das Sie interessiert.</p>
+    <div class="filter" role="group" aria-label="Nach Fachbereich filtern" hidden>
+      <button aria-pressed="true" data-filter="">Alle</button>
+      {ids.map((b) => <button aria-pressed="false" data-filter={b}><Signatur id={b} />{trennen(bereiche[b].kurz)}</button>)}
+    </div>
+    <p class="anzahl leise" role="status">{p.length} Projekte</p>
+  </div>
+  <div class="innen projekte liste">{p.map((e) => <Projekt projekt={e} ebene="h2" />)}</div>
+</Basis>
+
+<style>
+  .kopfteil { padding-block: clamp(2rem, 5vw, 4.5rem) 1.5rem; display: grid; gap: 1rem; }
+  .filter { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .75rem; }
+  .filter[hidden] { display: none; }
+  button { display: inline-flex; align-items: center; gap: .65rem; min-height: 2.9rem; padding: .35rem .95rem; background: #fff; border: 2px solid var(--basalt); color: inherit; font: inherit; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; }
+  button :global(.signatur) { width: 2.1rem; height: 1.4rem; border-width: 1.5px; }
+  button:hover { background: var(--kalk); }
+  button[aria-pressed='true'] { background: var(--steinrot); border-color: var(--steinrot); color: #fff; }
+  button[aria-pressed='true'] :global(.signatur) { border-color: #fff; }
+  .liste { padding-bottom: clamp(4rem, 8vw, 7rem); }
+  .liste :global(h2) { font-size: 1.45rem; line-height: 1.15; }
+  .liste :global([hidden]) { display: none; }
+</style>
+
+<script>
+  const leiste = document.querySelector<HTMLElement>('.filter')!;
+  const knoepfe = [...leiste.querySelectorAll<HTMLButtonElement>('button')];
+  const karten = [...document.querySelectorAll<HTMLElement>('.liste > article')];
+  const anzahl = document.querySelector('.anzahl')!;
+  const zeige = () => {
+    const wunsch = decodeURIComponent(location.hash.slice(1));
+    const f = knoepfe.some((k) => k.dataset.filter === wunsch) ? wunsch : '';
+    let n = 0;
+    for (const k of karten) if (!(k.hidden = !!f && !k.dataset.bereiche!.split(' ').includes(f))) n++;
+    for (const k of knoepfe) k.setAttribute('aria-pressed', String(k.dataset.filter === f));
+    anzahl.textContent = n === 1 ? '1 Projekt' : `${n} Projekte`;
+  };
+  for (const k of knoepfe)
+    k.addEventListener('click', () => {
+      history.replaceState(null, '', k.dataset.filter ? `#${k.dataset.filter}` : location.pathname);
+      zeige();
+    });
+  addEventListener('hashchange', zeige);
+  leiste.hidden = false;
+  zeige();
+</script>

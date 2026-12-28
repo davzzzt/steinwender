@@ -1,0 +1,43 @@
+---
+import { logo } from '../../marke/logo.mjs';
+const { grund } = Astro.props;
+const punkte = [
+  ['Leistungen', '/leistungen/'],
+  ['Referenzen', '/referenzen/'],
+  ['Team', '/team/'],
+  ['Unternehmen', '/unternehmen/'],
+  ['Kontakt', '/kontakt/'],
+];
+const hier = Astro.url.pathname;
+---
+
+<header class="kopf" style={`background:${grund}`}>
+  <div class="innen">
+    <a class="marke" href="/" aria-label="Steinwender & Partner, Startseite" set:html={logo()} />
+    <button class="menue" popovertarget="navigation" aria-label="Menü öffnen"><span></span><span></span><span></span></button>
+    <nav id="navigation" popover aria-label="Hauptnavigation">
+      <ul>{punkte.map(([name, url]) => <li><a href={url} aria-current={hier === url ? 'page' : hier.startsWith(url) ? 'true' : undefined}>{name}</a></li>)}</ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .innen { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-block: 1.15rem; }
+  .marke { width: clamp(13.5rem, 20vw, 17rem); }
+  .marke :global(svg) { width: 100%; }
+  nav a { display: flex; align-items: center; min-height: 2.75rem; color: var(--basalt); font-weight: 600; text-decoration: none; }
+  nav a:hover, nav a[aria-current] { color: var(--steinrot); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .45em; }
+  .menue { display: none; }
+  @media (min-width: 821px) {
+    nav { display: block; position: static; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; width: auto; height: auto; }
+    ul { display: flex; gap: clamp(1.25rem, 2.4vw, 2.25rem); }
+  }
+  @media (max-width: 820px) {
+    .menue { display: grid; gap: 5px; place-content: center; width: 3rem; height: 3rem; margin-right: -.6rem; background: none; border: 0; cursor: pointer; }
+    .menue span { width: 1.6rem; height: 3px; background: var(--basalt); }
+    nav { inset: 0 0 auto 0; width: 100%; max-width: none; margin: 0; border: 0; padding: 1.5rem var(--rand) 2rem; background: var(--steinrot); }
+    nav::backdrop { background: rgb(30 35 36 / .55); }
+    nav a, nav a:hover, nav a[aria-current] { min-height: 3.5rem; font-size: 1.5rem; color: #fff; }
+    nav a:focus-visible { outline-color: #fff; }
+  }
+</style>

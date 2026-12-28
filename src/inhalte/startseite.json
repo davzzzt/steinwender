@@ -1,0 +1,16 @@
+{
+  "titel": "Planung über und unter der Geländekante",
+  "einleitung": "Steinwender & Partner ist ein Ingenieurbüro für Land- und Forstwirtschaft, Ökologie, Umweltverträglichkeit, Geologie, Rohstoffe und Altlasten. Seit 1995, mit Büro in Wien.",
+  "vorgehenTitel": "Vom ersten Aufschluss bis zum bewilligten Projekt",
+  "vorgehenText": "Wald, Boden, Gestein und Grundwasser hängen zusammen. Darum arbeiten unsere Fachbereiche an einem Projekt gemeinsam und Sie haben eine Ansprechperson für alle Fragen.",
+  "schritte": [
+    { "titel": "Erkunden", "text": "Begehung, Kartierung, Bohrungen und Probenahme. Vorhandene Unterlagen werten wir zuerst aus.", "signatur": "schotter" },
+    { "titel": "Bewerten", "text": "Befund und Gutachten mit nachvollziehbaren Grundlagen, verständlich für Behörde und Auftraggeber.", "signatur": "ton" },
+    { "titel": "Planen", "text": "Einreichunterlagen, Varianten und Maßnahmen, abgestimmt auf Naturraum, Betrieb und Verfahren.", "signatur": "sand" },
+    { "titel": "Begleiten", "text": "Aufsicht, Monitoring und Dokumentation, bis Auflagen erfüllt und Flächen übergeben sind.", "signatur": "kalkstein" }
+  ],
+  "referenzenTitel": "Ausgewählte Projekte",
+  "teamTitel": "Menschen, die ins Gelände gehen",
+  "teamText": "Bei uns bearbeiten Fachleute aus Forstwirtschaft, Ökologie, Raumplanung und Geologie Ihr Projekt von der Begehung bis zum Bericht.",
+  "beschreibung": "Ingenieurbüro in Wien für Land- und Forstwirtschaft, Ökologie, Umweltverträglichkeit, Montangeologie, Hydrogeologie und Altlasten. Seit 1995."
+}

@@ -1,0 +1,27 @@
+---
+import Basis from '../layouts/Basis.astro';
+import Person from '../components/Person.astro';
+import { team } from '../lib/daten';
+const t = await team();
+const leitung = t.filter((e) => e.data.gruppe === 'geschaeftsfuehrung');
+const rest = t.filter((e) => e.data.gruppe === 'team');
+---
+
+<Basis titel="Team" beschreibung="Geschäftsführung, Mitarbeiterinnen und Mitarbeiter von Steinwender & Partner mit Funktion, Schwerpunkten und direktem Kontakt." pfad={[{ name: 'Team', url: '/team/' }]}>
+  <div class="innen leitung">
+    <div class="titel"><h1>Team</h1><p class="vorspann">Forstwirtschaft, Ökologie, Raumplanung und Geologie sitzen bei uns an einem Tisch. Hier erreichen Sie alle direkt.</p></div>
+    {leitung.map((e) => <Person person={e} ebene="h2" leitung />)}
+  </div>
+  <section class="band kalk">
+    <div class="innen"><h2>Mitarbeiterinnen und Mitarbeiter</h2><div class="raster">{rest.map((e) => <Person person={e} />)}</div></div>
+  </section>
+</Basis>
+
+<style>
+  .leitung { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 2rem; padding-block: clamp(2rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5.5rem); }
+  .titel { display: grid; gap: 1rem; align-content: start; padding-right: 1.5rem; }
+  section h2 { margin-bottom: clamp(1.75rem, 3vw, 3rem); }
+  .raster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.75rem 1.75rem; }
+  @media (max-width: 1000px) { .raster { grid-template-columns: repeat(3, 1fr); } .leitung { grid-template-columns: 1fr 1fr; } .titel { grid-column: 1 / -1; } }
+  @media (max-width: 680px) { .raster, .leitung { grid-template-columns: 1fr 1fr; gap: 2rem 1rem; } .raster :global(h3) { font-size: 1.15rem; } .leitung :global(h2) { font-size: 1.3rem; } }
+</style>

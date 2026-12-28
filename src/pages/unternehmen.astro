@@ -1,0 +1,38 @@
+---
+import { getEntry } from 'astro:content';
+import Basis from '../layouts/Basis.astro';
+import Bohrprofil from '../components/Bohrprofil.astro';
+import { profil } from '../../marke/profil.mjs';
+const u = (await getEntry('unternehmen', 'unternehmen'))!.data;
+---
+
+<Basis titel="Unternehmen" beschreibung={u.beschreibung} grund="var(--himmel)" pfad={[{ name: 'Unternehmen', url: '/unternehmen/' }]}>
+  <header>
+    <div class="innen"><h1>{u.titel}</h1><p class="vorspann">{u.einleitung}</p></div>
+    <div class="ausschnitt" set:html={profil({ id: 'un', bohrungen: false })} />
+  </header>
+  <section class="band">
+    <div class="innen"><h2>Darauf können Sie sich verlassen</h2><ul>{u.grundsaetze.map((g) => <li><h3>{g.titel}</h3><p>{g.text}</p></li>)}</ul></div>
+  </section>
+  <section class="band kalk">
+    <div class="innen geschichte">
+      <div><h2>{u.geschichteTitel}</h2><p class="vorspann">Unten liegt die Gründung, oben die Gegenwart. So liest man auch ein Bohrprofil.</p>{u.geschichteHinweis && <p class="leise">{u.geschichteHinweis}</p>}</div>
+      <Bohrprofil schichten={u.geschichte.map((g) => ({ titel: g.jahr, text: g.text, signatur: g.signatur }))} />
+    </div>
+  </section>
+</Basis>
+
+<style>
+  header { background: var(--himmel); overflow: clip; }
+  header .innen { display: grid; gap: 1.1rem; padding-block: clamp(1.5rem, 3vw, 2.5rem) 1.5rem; position: relative; z-index: 1; }
+  .ausschnitt :global(svg) { width: 100%; min-width: 1200px; margin-left: max(-700px, min(0px, 100vw - 1200px)); height: auto; }
+  .ausschnitt { max-height: clamp(16rem, 34vw, 34rem); overflow: hidden; }
+  section h2 { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2rem clamp(1.5rem, 4vw, 3.5rem); }
+  li { border-left: 5px solid var(--steinrot); padding-left: 1.25rem; }
+  li h3 { font-size: 1.45rem; margin-bottom: .5rem; }
+  .geschichte { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem clamp(2rem, 6vw, 6rem); }
+  .geschichte > div { display: grid; gap: 1rem; align-content: start; }
+  .geschichte h2 { margin: 0; }
+  @media (max-width: 820px) { .geschichte { grid-template-columns: 1fr; } }
+</style>

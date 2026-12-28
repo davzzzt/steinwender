@@ -1,0 +1,36 @@
+{
+  "name": "steinwender-partner",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Website und Corporate Design für Steinwender & Partner (Entwurf mit Musterinhalten)",
+  "scripts": {
+    "dev": "astro dev",
+    "cms": "decap-server",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node werkzeuge/pruefe-website.mjs",
+    "cd": "node werkzeuge/cd-bauen.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/source-sans-3": "^6.0.1",
+    "astro": "^7.5.3",
+    "d3-contour": "^4.0.3",
+    "decap-cms": "^3.20.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@expo-google-fonts/alegreya-sans": "^0.4.2",
+    "@expo-google-fonts/source-sans-3": "^0.4.2",
+    "axe-core": "^4.14.1",
+    "decap-server": "^3.12.1",
+    "docx": "^9.21.0",
+    "opentype.js": "^2.0.2",
+    "playwright": "^1.63.0",
+    "pptxgenjs": "^4.0.1",
+    "typescript": "^5.9.3"
+  }
+}

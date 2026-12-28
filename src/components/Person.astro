@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import { bereiche } from '../lib/marke';
+import { tel, vollerName } from '../lib/daten';
+interface Props { person: CollectionEntry<'team'>; ebene?: 'h2' | 'h3'; leitung?: boolean; profil?: boolean }
+const { person, ebene: H = 'h3', leitung = false, profil = true } = Astro.props;
+const { id, data } = person;
+const { Content } = await render(person);
+const name = vollerName(data);
+---
+
+<article class:list={['person', { leitung }]}>
+  <div class="bild">
+    {data.foto
+      ? <Image src={data.foto} alt={`Porträt ${data.name}`} widths={[320, 640]} sizes="(min-width: 900px) 300px, 50vw" />
+      : <img src={`/grafik/portrait/${id}.svg`} alt="" width="800" height="960" loading="lazy" />}
+  </div>
+  <div class="text">
+    <H>{name}</H>
+    <p>{data.funktion}</p>
+    {data.email && <p class="weg"><a href={`mailto:${data.email}`}>{data.email.split('@')[0]}<wbr />@{data.email.split('@')[1]}</a></p>}
+    {data.telefon && <p class="weg"><a href={tel(data.telefon)}>{data.telefon}</a></p>}
+    {profil && <button class="mehr" data-dialog={`p-${id}`}>Zur Person<span class="nur-vorlesen">: {data.name}</span></button>}
+  </div>
+  {profil && (
+    <dialog id={`p-${id}`} aria-label={name} closedby="any">
+      <div class="inhalt">
+        {data.foto ? <Image src={data.foto} alt="" width={480} /> : <img src={`/grafik/portrait/${id}.svg`} alt="" width="800" height="960" loading="lazy" />}
+        <div class="detail">
+          <h2>{name}</h2>
+          <p class="leise">{data.funktion}</p>
+          <div class="prosa"><Content /></div>
+          {data.schwerpunkte.length > 0 && <><h3>Schwerpunkte</h3><ul>{data.schwerpunkte.map((s) => <li>{s}</li>)}</ul></>}
+          {data.bereich && <p><a href={`/leistungen/${data.bereich}/`}>Fachbereich {bereiche[data.bereich].kurz}</a></p>}
+          <form method="dialog"><button class="knopf hohl">Schließen</button></form>
+        </div>
+      </div>
+    </dialog>
+  )}
+</article>
+
+<style>
+  .person { display: flex; flex-direction: column; gap: .9rem; }
+  .bild { aspect-ratio: 5 / 6; overflow: hidden; background: var(--kalk); }
+  .bild img { width: 100%; height: 100%; object-fit: cover; }
+  .text { display: grid; gap: .15rem; justify-items: start; line-height: 1.4; }
+  .weg { font-size: 1.0625rem; overflow-wrap: anywhere; }
+  .weg a { color: inherit; text-decoration: none; }
+  .weg a:hover { color: var(--steinrot); text-decoration: underline; }
+  .mehr { min-height: 2.75rem; padding: 0; background: none; border: 0; font: inherit; font-weight: 600; color: var(--steinrot); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+  .leitung h2, .leitung h3 { font-size: 1.7rem; }
+  dialog { width: min(100% - 2rem, 54rem); max-height: calc(100dvh - 2rem); padding: 0; border: 0; color: inherit; overflow: auto; }
+  dialog::backdrop { background: rgb(30 35 36 / .6); }
+  .inhalt { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); }
+  .inhalt > img { width: 100%; height: 100%; object-fit: cover; }
+  .detail { display: grid; gap: .8rem; align-content: start; padding: clamp(1.25rem, 4vw, 2.5rem); }
+  .detail h2 { font-size: 1.9rem; }
+  .detail h3 { font-size: 1.125rem; margin-top: .5rem; }
+  .detail li { padding-left: 1.1rem; position: relative; }
+  .detail li::before { content: ''; position: absolute; left: 0; top: .55em; width: .5rem; height: .5rem; background: var(--steinrot); }
+  form { margin-top: .75rem; }
+  @media (max-width: 640px) { .inhalt { grid-template-columns: 1fr; } .inhalt > img { aspect-ratio: 5 / 4; object-position: 50% 45%; } }
+</style>
+
+<script>
+  for (const k of document.querySelectorAll<HTMLButtonElement>('[data-dialog]')) {
+    const d = document.getElementById(k.dataset.dialog!) as HTMLDialogElement;
+    k.addEventListener('click', () => d.showModal());
+    d.addEventListener('click', (e) => e.target === d && d.close());
+  }
+</script>

@@ -1,0 +1,24 @@
+---
+// Ablauf oder Geschichte als Bohrprofil: jede Schicht ist ein Schritt.
+interface Props { schichten: { titel: string; text: string; signatur: string }[]; ebene?: 'h3' }
+const { schichten } = Astro.props;
+---
+
+<ol class="kern">
+  {schichten.map((s) => (
+    <li>
+      <span class="schicht" style={`background-image:url(/grafik/schicht/${s.signatur}.svg)`}></span>
+      <div><h3>{s.titel}</h3><p>{s.text}</p></div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  li { display: grid; grid-template-columns: clamp(4.5rem, 12vw, 9rem) minmax(0, 1fr); column-gap: clamp(1.25rem, 3vw, 2.5rem); }
+  .schicht { border: 3px solid var(--basalt); border-top-width: 0; background-size: auto; }
+  li:first-child .schicht { border-top-width: 3px; }
+  li div { padding-block: 1.35rem; border-top: 2px solid var(--basalt); }
+  li:last-child div { border-bottom: 2px solid var(--basalt); }
+  h3 { font-size: 1.55rem; margin-bottom: .35rem; }
+  p { max-width: 34em; }
+</style>

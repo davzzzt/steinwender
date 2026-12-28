@@ -1,0 +1,210 @@
+# Redaktionssystem (Decap CMS). Anleitung: docs/redaktion.md
+backend:
+  name: github
+  repo: davzzzt/steinwendner
+  branch: main
+  commit_messages:
+    create: 'Inhalt: {{collection}} „{{slug}}“ angelegt'
+    update: 'Inhalt: {{collection}} „{{slug}}“ geändert'
+    delete: 'Inhalt: {{collection}} „{{slug}}“ gelöscht'
+    uploadMedia: 'Bild „{{path}}“ hochgeladen'
+    deleteMedia: 'Bild „{{path}}“ gelöscht'
+
+# Nur auf dem eigenen Rechner aktiv: npm run cms und npm run dev
+local_backend: true
+
+locale: de
+site_url: https://www.steinwender-partner.com
+logo_url: /logo.svg
+media_folder: src/bilder
+public_folder: ../../bilder
+slug: { encoding: ascii, clean_accents: true, sanitize_replacement: '-' }
+
+collections:
+  - name: projekte
+    label: Referenzprojekte
+    label_singular: Referenzprojekt
+    folder: src/inhalte/projekte
+    create: true
+    slug: '{{titel}}'
+    identifier_field: titel
+    summary: '{{titel}} ({{ort}}, {{zeitraum}})'
+    sortable_fields: [reihenfolge, titel]
+    media_folder: /src/bilder/projekte
+    public_folder: ../../bilder/projekte
+    editor: { preview: false }
+    view_filters:
+      - { label: Auf der Startseite, field: startseite, pattern: true }
+    fields:
+      - { name: titel, label: Titel, widget: string }
+      - { name: kurz, label: Kurzbeschreibung, widget: string, hint: Ein Satz. Erscheint in der Übersicht und bei Google. }
+      - { name: ort, label: Ort, widget: string, hint: 'Gemeinde, Bundesland' }
+      - { name: zeitraum, label: Zeitraum, widget: string, hint: 'zum Beispiel 2024 oder 2022 bis 2025' }
+      - { name: auftraggeber, label: Auftraggeber, widget: string, required: false, hint: Nur mit Zustimmung nennen. }
+      - &bereiche
+        name: bereiche
+        label: Fachbereiche
+        widget: select
+        multiple: true
+        min: 1
+        hint: Der erste Fachbereich bestimmt die Hauptfarbe der Kartengrafik.
+        options:
+          - { label: Land- und Forstwirtschaft, value: land-forstwirtschaft }
+          - { label: Angewandte Ökologie, value: angewandte-oekologie }
+          - { label: Raum- und Umweltverträglichkeitsstudien, value: raum-umweltvertraeglichkeit }
+          - { label: Montangeologie, value: montangeologie }
+          - { label: Geologie und Hydrogeologie, value: geologie-hydrogeologie }
+          - { label: Altlasten und Sanierungen, value: altlasten-sanierung }
+      - { name: bild, label: Foto, widget: image, required: false, choose_url: false, hint: 'Querformat, mindestens 1600 Pixel breit. Ohne Foto erzeugt die Website automatisch eine Kartengrafik.' }
+      - { name: bildtext, label: Bildbeschreibung, widget: string, required: false, hint: 'Was ist auf dem Foto zu sehen?' }
+      - name: fakten
+        label: Kennzahlen
+        label_singular: Kennzahl
+        widget: list
+        required: false
+        max: 4
+        summary: '{{fields.bezeichnung}}: {{fields.wert}}'
+        fields:
+          - { name: bezeichnung, label: Bezeichnung, widget: string }
+          - { name: wert, label: Wert, widget: string }
+      - { name: leistungen, label: Unsere Leistungen, label_singular: Leistung, widget: list, required: false, field: { name: leistung, label: Leistung, widget: string } }
+      - { name: startseite, label: Auf der Startseite zeigen, widget: boolean, default: false, required: false, hint: Die ersten drei laut Reihenfolge werden gezeigt. }
+      - { name: reihenfolge, label: Reihenfolge, widget: number, value_type: int, default: 100, hint: Kleine Zahlen stehen vorne. }
+      - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, heading-two, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
+
+  - name: team
+    label: Team
+    label_singular: Person
+    folder: src/inhalte/team
+    create: true
+    slug: '{{name}}'
+    identifier_field: name
+    summary: '{{name}}, {{funktion}}'
+    sortable_fields: [reihenfolge, name]
+    media_folder: /src/bilder/team
+    public_folder: ../../bilder/team
+    editor: { preview: false }
+    fields:
+      - { name: name, label: Vor- und Nachname, widget: string }
+      - { name: titelVor, label: Titel vor dem Namen, widget: string, required: false, default: '', hint: 'zum Beispiel Dipl.-Ing.' }
+      - { name: titelNach, label: Titel nach dem Namen, widget: string, required: false, default: '', hint: 'zum Beispiel MSc' }
+      - { name: funktion, label: Funktion, widget: string }
+      - name: gruppe
+        label: Gruppe
+        widget: select
+        default: team
+        options:
+          - { label: Geschäftsführung, value: geschaeftsfuehrung }
+          - { label: Mitarbeiterinnen und Mitarbeiter, value: team }
+      - name: bereich
+        label: Fachbereich
+        widget: select
+        required: false
+        default: ''
+        options:
+          - { label: Kein Fachbereich, value: '' }
+          - { label: Land- und Forstwirtschaft, value: land-forstwirtschaft }
+          - { label: Angewandte Ökologie, value: angewandte-oekologie }
+          - { label: Raum- und Umweltverträglichkeitsstudien, value: raum-umweltvertraeglichkeit }
+          - { label: Montangeologie, value: montangeologie }
+          - { label: Geologie und Hydrogeologie, value: geologie-hydrogeologie }
+          - { label: Altlasten und Sanierungen, value: altlasten-sanierung }
+      - { name: foto, label: Porträtfoto, widget: image, required: false, choose_url: false, hint: 'Hochformat 5:6, mindestens 1000 Pixel breit.' }
+      - { name: telefon, label: Telefon, widget: string, required: false }
+      - { name: email, label: E-Mail, widget: string, required: false }
+      - { name: schwerpunkte, label: Schwerpunkte, label_singular: Schwerpunkt, widget: list, required: false, field: { name: schwerpunkt, label: Schwerpunkt, widget: string } }
+      - { name: reihenfolge, label: Reihenfolge, widget: number, value_type: int, default: 100, hint: Kleine Zahlen stehen vorne. }
+      - { name: platzhalter, widget: hidden, required: false }
+      - { name: body, label: Kurzprofil, widget: markdown, buttons: [bold, italic, link], editor_components: [], modes: [rich_text] }
+
+  - name: leistungen
+    label: Leistungen
+    label_singular: Fachbereich
+    folder: src/inhalte/leistungen
+    create: false
+    delete: false
+    identifier_field: titel
+    sortable_fields: [reihenfolge]
+    editor: { preview: false }
+    fields:
+      - { name: titel, label: Titel, widget: string }
+      - { name: kurz, label: Kurzbeschreibung, widget: string, hint: Erscheint auf der Startseite. }
+      - { name: einleitung, label: Einleitung, widget: text }
+      - { name: ansprechperson, label: Ansprechperson, widget: relation, collection: team, value_field: '{{slug}}', search_fields: [name], display_fields: [name], required: false }
+      - { name: leistungen, label: Leistungen, label_singular: Leistung, widget: list, min: 1, field: { name: leistung, label: Leistung, widget: string } }
+      - { name: reihenfolge, widget: hidden }
+      - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, heading-two, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
+
+  - name: seiten
+    label: Seiten
+    editor: { preview: false }
+    files:
+      - name: startseite
+        label: Startseite
+        file: src/inhalte/startseite.json
+        fields:
+          - { name: titel, label: Titel, widget: string }
+          - { name: einleitung, label: Einleitung, widget: text }
+          - { name: vorgehenTitel, label: 'Vorgehen: Titel', widget: string }
+          - { name: vorgehenText, label: 'Vorgehen: Text', widget: text }
+          - name: schritte
+            label: 'Vorgehen: Schritte'
+            label_singular: Schritt
+            widget: list
+            summary: '{{fields.titel}}'
+            fields:
+              - { name: titel, label: Titel, widget: string }
+              - { name: text, label: Text, widget: text }
+              - &schicht { name: signatur, label: Schicht im Bohrprofil, widget: select, options: [{ label: Schotter, value: schotter }, { label: Ton, value: ton }, { label: Sand, value: sand }, { label: Kalkstein, value: kalkstein }, { label: Roter Fels, value: fels }] }
+          - { name: referenzenTitel, label: 'Referenzen: Titel', widget: string }
+          - { name: teamTitel, label: 'Team: Titel', widget: string }
+          - { name: teamText, label: 'Team: Text', widget: text }
+          - &meta { name: beschreibung, label: Beschreibung für Suchmaschinen, widget: text, hint: Höchstens 165 Zeichen., pattern: ['^[\s\S]{1,165}$', Höchstens 165 Zeichen] }
+      - name: unternehmen
+        label: Unternehmen
+        file: src/inhalte/unternehmen.json
+        fields:
+          - { name: titel, label: Titel, widget: string }
+          - { name: einleitung, label: Einleitung, widget: text }
+          - { name: grundsaetze, label: Grundsätze, label_singular: Grundsatz, widget: list, summary: '{{fields.titel}}', fields: [{ name: titel, label: Titel, widget: string }, { name: text, label: Text, widget: text }] }
+          - { name: geschichteTitel, label: 'Geschichte: Titel', widget: string }
+          - { name: geschichteHinweis, label: 'Geschichte: Hinweis', widget: string, required: false }
+          - name: geschichte
+            label: Geschichte
+            label_singular: Ereignis
+            widget: list
+            summary: '{{fields.jahr}}'
+            hint: Das jüngste Ereignis steht oben.
+            fields:
+              - { name: jahr, label: Jahr, widget: string }
+              - { name: text, label: Text, widget: text }
+              - *schicht
+          - *meta
+      - name: firma
+        label: Firmendaten
+        file: src/inhalte/firma.json
+        fields:
+          - { name: entwurf, label: Entwurf, widget: boolean, required: false, hint: 'Solange aktiv: Hinweis auf jeder Seite und keine Aufnahme bei Google. Erst beim Livegang ausschalten.' }
+          - { name: name, label: Firmenwortlaut, widget: string }
+          - { name: zusatz, label: Zusatz, widget: string }
+          - { name: gegruendet, label: Gründungsjahr, widget: number, value_type: int }
+          - { name: domain, label: Adresse der Website, widget: string, pattern: ['^https://[^/]+$', 'Beginnt mit https:// und endet ohne Schrägstrich'] }
+          - { name: telefon, label: Telefon, widget: string }
+          - { name: email, label: E-Mail, widget: string }
+          - { name: zeiten, label: Bürozeiten, widget: string }
+          - { name: buero, label: Büro, widget: object, collapsed: true, fields: &anschrift [{ name: strasse, label: Straße, widget: string }, { name: plz, label: PLZ, widget: string }, { name: ort, label: Ort, widget: string }] }
+          - { name: sitz, label: Firmensitz, widget: object, collapsed: true, fields: *anschrift }
+          - { name: firmenbuch, label: Firmenbuchnummer, widget: string }
+          - { name: gericht, label: Firmenbuchgericht, widget: string }
+          - { name: uid, label: UID, widget: string }
+      - name: impressum
+        label: Impressum
+        file: src/inhalte/rechtliches/impressum.md
+        fields: &recht
+          - { name: titel, label: Titel, widget: string }
+          - { name: beschreibung, label: Beschreibung, widget: string }
+          - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, heading-two, bulleted-list, quote], editor_components: [], modes: [rich_text] }
+      - name: datenschutz
+        label: Datenschutz
+        file: src/inhalte/rechtliches/datenschutz.md
+        fields: *recht

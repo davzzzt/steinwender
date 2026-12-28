@@ -1,0 +1,83 @@
+---
+import '../styles/global.css';
+import Kopf from '../components/Kopf.astro';
+import Fuss from '../components/Fuss.astro';
+import { farben } from '../lib/marke';
+import { firma as ladeFirma } from '../lib/daten';
+
+interface Props {
+  titel?: string;
+  beschreibung: string;
+  bild?: string;
+  grund?: string;
+  pfad?: { name: string; url: string }[];
+  index?: boolean;
+}
+const { titel, beschreibung, bild = '/og/start.png', grund = 'var(--weiss)', pfad = [], index = true } = Astro.props;
+const firma = await ladeFirma();
+const url = new URL(Astro.url.pathname, Astro.site);
+const abs = (p: string) => new URL(p, Astro.site).href;
+const seitentitel = titel ? `${titel} | Steinwender & Partner` : 'Steinwender & Partner | Ingenieurbüro in Wien';
+const anschrift = (a: typeof firma.buero) => ({ '@type': 'PostalAddress', streetAddress: a.strasse, postalCode: a.plz, addressLocality: a.ort, addressCountry: 'AT' });
+const daten: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    '@id': abs('/#firma'),
+    name: 'Steinwender & Partner',
+    legalName: firma.name,
+    url: abs('/'),
+    logo: abs('/logo.svg'),
+    image: abs('/og/start.png'),
+    email: firma.email,
+    telephone: firma.telefon,
+    vatID: firma.uid.replace(/\s/g, ''),
+    foundingDate: String(firma.gegruendet),
+    address: anschrift(firma.buero),
+    areaServed: 'AT',
+  },
+];
+if (pfad.length)
+  daten.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Startseite', url: '/' }, ...pfad].map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, item: abs(p.url) })),
+  });
+const variablen = Object.entries(farben).map(([k, v]) => `--${k}:${v}`).join(';') + ';--rand:clamp(1.15rem,4vw,3.5rem)';
+---
+
+<!doctype html>
+<html lang="de-AT" style={variablen}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{seitentitel}</title>
+    <meta name="description" content={beschreibung} />
+    {(firma.entwurf || !index) && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/zeichen.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/zeichen.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content={farben.steinrot} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_AT" />
+    <meta property="og:site_name" content="Steinwender & Partner" />
+    <meta property="og:title" content={titel ?? 'Steinwender & Partner'} />
+    <meta property="og:description" content={beschreibung} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={abs(bild)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(daten).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <a class="sprung" href="#inhalt">Zum Inhalt</a>
+    {firma.entwurf && <aside class="entwurf" aria-label="Hinweis">Entwurf: Projekte, Personen, Telefonnummern und Jahreszahlen sind Musterinhalte.</aside>}
+    <Kopf grund={grund} />
+    <main id="inhalt"><slot /></main>
+    <Fuss />
+  </body>
+</html>
+
+<style>
+  .entwurf { background: var(--basalt); color: #fff; font-size: .95rem; line-height: 1.35; padding: .5rem var(--rand); }
+</style>
