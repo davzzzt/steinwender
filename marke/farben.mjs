@@ -22,6 +22,10 @@ export const bereiche = {
   'altlasten-sanierung': { kurz: 'Altlasten und Sanierungen', farbe: '#C5B2D8', dunkel: '#5B3E7C', signatur: 'anschuettung' },
 };
 
+// Diagrammfarben in fester Reihenfolge. Auf Unterscheidbarkeit bei Farbfehlsichtigkeit geprüft (benachbarte Paare),
+// deshalb kräftiger als die Kartenfarben der Fachbereiche.
+export const diagramm = ['#85111F', '#2F7FB8', '#B9821B', '#138F70', '#7F5BB0', '#6F8F2C'];
+
 export const hex = (h) => h.replace('#', '');
 export const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 // Rechnerische Annäherung ohne Farbprofil. Druckerei muss gegen Proof abstimmen.

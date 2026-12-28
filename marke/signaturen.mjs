@@ -48,13 +48,19 @@ const lagen = {
   kalkstein: ['kalkstein', '#CFD8D8', '#6D8085'],
 };
 export const schichtNamen = [...Object.keys(lagen), 'fels'];
+// Geschwungene Lagen im roten Fels. Die Linien laufen über den Rand hinaus, sonst entstehen an den Enden Lücken.
+export const fels = (b = 200, h = 120, skala = 1) => {
+  const y = (x, v) => v + 7 * Math.sin((x / 200) * Math.PI * 2 + (v % 120));
+  let z = '';
+  for (let r = -1; r <= Math.ceil(h / skala / 120); r++)
+    for (const [v, dicke] of [[20, 9], [52, 16], [92, 12]]) {
+      const n = Math.ceil(b / skala / 10) + 2;
+      z += `<path d="M${Array.from({ length: n + 3 }, (_, i) => `${(i - 2) * 10} ${(y((i - 2) * 10, v) + r * 120).toFixed(1)}`).join('L')}" stroke-width="${dicke}"/>`;
+    }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${b} ${h}" width="${b}" height="${h}"><rect width="${b}" height="${h}" fill="${farben.steinrot}"/><g fill="none" stroke="${farben.steinrotTief}" transform="scale(${skala})">${z}</g></svg>`;
+};
 export const schicht = (id) => {
-  if (id === 'fels') {
-    // geschwungene Lagen, waagrecht und senkrecht nahtlos
-    const y = (x, v) => (v + 7 * Math.sin((x / 200) * Math.PI * 2 + v)).toFixed(1);
-    const z = (v) => 'M' + Array.from({ length: 21 }, (_, i) => `${i * 10} ${y(i * 10, v)}`).join('L');
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" width="200" height="120"><rect width="200" height="120" fill="${farben.steinrot}"/><g fill="none" stroke="${farben.steinrotTief}"><path d="${z(20)}" stroke-width="9"/><path d="${z(52)}" stroke-width="16"/><path d="${z(92)}" stroke-width="12"/></g></svg>`;
-  }
+  if (id === 'fels') return fels();
   const [m, grund, f] = lagen[id];
   return nahtlos(m, f).replace(/(<svg[^>]*>)/, `$1<rect width="100%" height="100%" fill="${grund}"/>`);
 };
