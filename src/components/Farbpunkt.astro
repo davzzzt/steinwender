@@ -1,0 +1,5 @@
+---
+import { bereiche, type BereichId } from '../lib/marke';
+const { id } = Astro.props as { id: BereichId };
+---
+<span class="farbpunkt" style={`background:${bereiche[id].farbe}`}></span>

@@ -1,0 +1,26 @@
+---
+// Abschluss vieler Seiten: der kurze Weg zum Gespräch
+import { firma as ladeFirma, tel } from '../lib/daten';
+const f = await ladeFirma();
+---
+
+<section class="innen">
+  <div class="feld">
+    <h2>Sie haben eine Fläche, ein Vorhaben oder eine offene Frage?</h2>
+    <p>Rufen Sie an oder schreiben Sie uns. Hilfreich sind Lage, Zeitplan und vorhandene Unterlagen.</p>
+    <p class="wege"><a href={tel(f.telefon)}>{f.telefon}</a><a href={`mailto:${f.email}`}>E-Mail schreiben</a></p>
+  </div>
+</section>
+
+<style>
+  section { margin-block: clamp(3rem, 6vw, 6rem); }
+  .feld { display: grid; gap: 1.5rem; padding: clamp(2rem, 7vw, 6rem); background: var(--steinrot); color: #fff; border-radius: calc(var(--r) * 1.35); }
+  h2 { max-width: 15em; }
+  p { font-size: clamp(1.1rem, 1rem + .5vw, 1.35rem); max-width: 32em; line-height: 1.45; }
+  .wege { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; font-size: 1.0625rem; max-width: none; }
+  a { display: inline-flex; align-items: center; min-height: 3.25rem; padding: 0 1.7rem; border-radius: 99px; background: #fff; color: var(--steinrot); font-weight: 600; text-decoration: none; }
+  a + a { background: rgb(255 255 255 / .16); color: #fff; }
+  a:hover { background: var(--himmel); }
+  a + a:hover { background: rgb(255 255 255 / .28); }
+  a:focus-visible { outline-color: #fff; border-radius: 99px; }
+</style>

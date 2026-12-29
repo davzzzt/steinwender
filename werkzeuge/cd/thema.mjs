@@ -1,6 +1,6 @@
 // Office-Design: Farben und Schriften für Word und PowerPoint
 import { farben, diagramm, hex } from '../../marke/farben.mjs';
-export const SCHRIFT = 'Source Sans 3';
+export const SCHRIFT = 'Hanken Grotesk';
 const satz = {
   dk1: farben.basalt, lt1: farben.weiss, dk2: farben.steinrot, lt2: farben.kalk,
   ...Object.fromEntries(diagramm.map((f, i) => [`accent${i + 1}`, f])),

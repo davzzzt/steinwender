@@ -1,7 +1,6 @@
 // Profilschnitt: Gelände und Untergrund, in dem alle sechs Fachbereiche ihren Ort haben.
 // Sechs gleich breite Zonen zu 320 Einheiten, damit Beschriftungen im HTML exakt darunter sitzen.
 import { farben, bereiche } from './farben.mjs';
-import { pattern } from './signaturen.mjs';
 import { zufall } from './zufall.mjs';
 
 const B = 1920;
@@ -37,14 +36,14 @@ const grenze = (y, p, block) => {
   return q;
 };
 const schichten = [
-  { y: 0, f: '#FBF3DA', s: 'schotter', d: '#A98E3C' },
-  { y: 442, f: '#C9D1B4', s: 'ton', d: '#5F6E47', p: 0.4 },
-  { y: 494, f: blau, s: 'sand', d: farben.wasser, p: 1.1 },
-  { y: 554, f: stein, s: 'kalkstein', d: '#6D8085', p: 1.8 },
-  { y: 634, f: '#E5AE6B', s: 'sand', d: '#7F4A10', p: 2.4 },
+  { y: 0, f: '#F3E6C4' },
+  { y: 442, f: '#C9D1B4', p: 0.4 },
+  { y: 494, f: blau, p: 1.1 },
+  { y: 554, f: stein, p: 1.8 },
+  { y: 634, f: '#E5AE6B', p: 2.4 },
   { y: 686, f: R, p: 3.1 },
 ];
-// Steinoptik des Logos: dunklere Lagen im roten Grundgestein
+// Dunklere Lagen im roten Grundgestein
 const adern = (o) => [14, 34, 62].map((v, i) => `<path d="M${o.map((q, k) => { const [x, y] = q.split(' '); return `${x} ${(+y + v + (4 + i * 3) * Math.sin(k / 2.7 + i * 2)).toFixed(1)}`; }).join('L')}" fill="none" stroke="${RT}" stroke-width="${[7, 12, 20][i]}"/>`).join('');
 const block = (id, b, wasser) =>
   `<g clip-path="url(#${id}-${b})">` +
@@ -52,12 +51,13 @@ const block = (id, b, wasser) =>
     .map((s, i) => {
       const o = grenze(s.y, s.p ?? 0, b);
       const d = `M${o.join('L')}L${B + 20} 900L-20 900Z`;
-      return `<path d="${d}" fill="${s.f}"/>${s.s ? `<path d="${d}" fill="url(#${id}-s${i})"/>` : ''}${i ? `<path d="M${o.join('L')}" fill="none" stroke="${K}" stroke-width="1.8"/>` : wasser}${s.f === R ? adern(o) : ''}`;
+      return `<path d="${d}" fill="${s.f}"/>${i ? '' : wasser}${s.f === R ? adern(o) : ''}`;
     })
     .join('') +
   '</g>';
 
-const st = (w = 1.8) => `stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+// Flächige Darstellung: gefüllte Formen haben keine Kontur, nur echte Linien (ab Stärke 2) werden gezeichnet
+const st = (w = 0) => (w < 2 ? '' : `stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`);
 const nadel = (x, y, h, f = gruen) => {
   const b = h * 0.21;
   const t = (o, u, q) => `M${x} ${y - h * o}L${(x + b * q).toFixed(1)} ${(y - h * u).toFixed(1)}L${(x - b * q).toFixed(1)} ${(y - h * u).toFixed(1)}Z`;
@@ -75,12 +75,12 @@ const windrad = (x, y, h, w) => {
   return `<path d="M${x - 5} ${y + 6}L${x - 2.2} ${o}h4.4L${x + 5} ${y + 6}Z" fill="${W}" ${st(1.4)}/><g class="rotor" style="transform-origin:${x}px ${o}px">${[w, w + 120, w + 240].map(blatt).join('')}</g><circle cx="${x}" cy="${o}" r="5" fill="${K}"/>`;
 };
 
-function objekte(id) {
+function objekte() {
   const r = zufall('profil');
   // Land- und Forstwirtschaft
   let forst = '';
   for (let i = 0; i < 13; i++) forst += nadel(Math.round(2 + i * 11.5), 322 - Math.round(4 * Math.sin(i / 2)), Math.round(84 + r() * 58), i % 3 ? gruen : '#8DAA52');
-  const acker = `<path d="M150 313C200 308 250 322 318 352L330 372C260 346 200 332 146 336Z" fill="#B4C77F" ${st(1.4)}/>` + [0, 1, 2, 3, 4, 5, 6].map((i) => `<path d="M${160 + i * 23} ${313 + i * i * 0.75}l-6 ${21 - i * 0.5}" ${st(1.4)}/>`).join('');
+  const acker = `<path d="M150 313C200 308 250 322 318 352L330 372C260 346 200 332 146 336Z" fill="#B4C77F" ${st(1.4)}/>` + [0, 1, 2, 3, 4, 5, 6].map((i) => `<path d="M${160 + i * 23} ${313 + i * i * 0.75}l-6 ${21 - i * 0.5}" stroke="${gruen}" stroke-width="3"/>`).join('');
   const traktor = `<g transform="translate(212 262)"><path d="M10 26V6h24l6 18h28q6 0 6 6v14H8z" fill="${rot}" ${st()}/><path d="M15 11h15l4 13H15z" fill="${W}" ${st(1.3)}/><path d="M58 24V8" ${st(2.6)}/><circle cx="20" cy="44" r="16" fill="${K}"/><circle cx="20" cy="44" r="7" fill="${L}"/><circle cx="64" cy="50" r="10" fill="${K}"/><circle cx="64" cy="50" r="4" fill="${L}"/></g>`;
 
   // Angewandte Ökologie: Fluss mit Schilf und Weiden
@@ -105,7 +105,7 @@ function objekte(id) {
   const gw = `<path d="M1372 418l-9-14h18z" fill="${H}"/><path d="M1362 423h20M1366 428h12" stroke="${H}" stroke-width="2.4"/>`;
 
   // Altlasten: Altstandort, Schadstofffahne, Dichtwand, Sanierungsbrunnen
-  const fahne = `<path d="M1668 372C1700 366 1800 366 1826 374C1836 398 1812 404 1790 408C1760 424 1700 430 1640 428C1600 426 1566 422 1548 420C1580 414 1640 414 1664 402C1672 394 1660 384 1668 372Z" fill="${fahneF}" fill-opacity=".7"/><path d="M1668 372C1700 366 1800 366 1826 374C1836 398 1812 404 1790 408C1760 424 1700 430 1640 428C1600 426 1566 422 1548 420C1580 414 1640 414 1664 402C1672 394 1660 384 1668 372Z" fill="url(#${id}-x)" stroke="${fahneD}" stroke-width="1.8"/>`;
+  const fahne = `<path d="M1668 372C1700 366 1800 366 1826 374C1836 398 1812 404 1790 408C1760 424 1700 430 1640 428C1600 426 1566 422 1548 420C1580 414 1640 414 1664 402C1672 394 1660 384 1668 372Z" fill="${fahneF}" fill-opacity=".7"/>`;
   const werk = `<path d="M1780 358l6-150h20l6 150z" fill="${rot}" ${st()}/><path d="M1784.500 246h23M1786 222h20" stroke="${W}" stroke-width="6"/><path d="M1676 358v-54l30-24v24l30-24v24l30-24v24h20v54z" fill="${steinD}" ${st()}/><path d="M1688 316h16v12h-16zM1718 316h16v12h-16zM1748 316h16v12h-16z" fill="${K}"/><path d="M1692 358v-20h20v20" fill="${K}"/>`;
   const brunnen = `<path d="M1862 354V470" stroke="${W}" stroke-width="11"/><path d="M1856.500 354V470h11V354" fill="none" ${st(1.6)}/><path d="M1862 424v40" stroke="${fahneD}" stroke-width="3" stroke-dasharray="3 5"/><path d="M1838 354v-30h52v30z" fill="${W}" ${st()}/><path d="M1846 334h16M1846 342h16" ${st(1.6)}/><path d="M1862 324v-12h-20" fill="none" stroke="${H}" stroke-width="4"/>`;
 
@@ -113,13 +113,11 @@ function objekte(id) {
 }
 
 export function profil({ id = 'pr', bohrungen = true, klasse = '', titel } = {}) {
-  const o = objekte(id);
+  const o = objekte();
   const ids = Object.keys(bereiche);
   const schluessel = ['land', 'oeko', 'raum', 'montan', 'hydro', 'altlast'];
   // Störungslinie bei x = 1000 (oben) nach 905 (unten)
   const defs = [
-    ...schichten.map((s, i) => (s.s ? pattern(s.s, `${id}-s${i}`, s.d, 1.05) : '')),
-    pattern('anschuettung', `${id}-x`, fahneD, 0.8),
     `<linearGradient id="${id}-aus" x2="0" y2="1"><stop stop-color="${R}" stop-opacity="0"/><stop offset=".9" stop-color="${R}"/></linearGradient>`,
     `<clipPath id="${id}-g"><path d="${oberkante}L1940 860L-20 860Z"/></clipPath>`,
     `<clipPath id="${id}-l"><path d="M-20 0H1040L905 900H-20Z"/></clipPath>`,
@@ -128,7 +126,14 @@ export function profil({ id = 'pr', bohrungen = true, klasse = '', titel } = {})
   const tisch = (d, rest) => `<path d="${d}${rest}" fill="${blau}" fill-opacity=".6"/><path d="${d}" fill="none" stroke="${H}" stroke-width="2.6" stroke-dasharray="14 7"/>`;
   const wL = tisch('M-20 398C160 404 330 402 474 403L607 403C700 402 800 408 1000 414', 'V900H-20Z');
   const wR = tisch('M1200 414C1420 418 1560 414 1700 412S1880 412 1940 412', 'V900H1200Z');
-  const stoerung = `<path d="M999 270L905 900" stroke="${K}" stroke-width="4"/><path d="M940 500l-9 60M931 560l-3-15M931 560l8-12M976 556l9-60M985 496l3 15M985 496l-8 12" fill="none" ${st(2.4)}/>`;
+  const stoerung = `<path d="M999 270L905 900" stroke="${W}" stroke-width="4"/>`;
   const bohrung = bohrungen ? ids.map((_, i) => { const x = 40 + i * 320; const y = [326, 374, 378, 290, 378, 356][i]; return `<g class="bohrung" data-zone="${ids[i]}"><path d="M${x} ${y}V740" stroke="${W}" stroke-width="7"/><path d="M${x} ${y}V740" stroke="${K}" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="8" fill="${W}" stroke="${K}" stroke-width="2.6"/></g>`; }).join('') : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 52 ${B} 688"${klasse ? ` class="${klasse}"` : ''} ${titel ? `role="img" aria-label="${titel}"` : 'aria-hidden="true"'}><defs>${defs}</defs><g clip-path="url(#${id}-g)">${block(id, 'l', wL)}${block(id, 'r', wR)}${stoerung}<rect x="-20" y="690" width="1960" height="52" fill="url(#${id}-aus)"/></g><path d="${oberkante}" fill="none" stroke="#5B4630" stroke-width="7"/><path d="${oberkante}" fill="none" stroke="${gruen}" stroke-width="3" transform="translate(0 -4)"/>${schluessel.map((s, i) => `<g class="zone" data-zone="${ids[i]}">${o[s]}</g>`).join('')}${bohrung}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 52 ${B} 688"${klasse ? ` class="${klasse}"` : ''} ${titel ? `role="img" aria-label="${titel}"` : 'aria-hidden="true"'}><defs>${defs}</defs><g clip-path="url(#${id}-g)">${block(id, 'l', wL)}${block(id, 'r', wR)}${stoerung}<rect x="-20" y="690" width="1960" height="52" fill="url(#${id}-aus)"/></g><path d="${oberkante}" fill="none" stroke="${gruen}" stroke-width="7"/>${schluessel.map((s, i) => `<g class="zone" data-zone="${ids[i]}">${o[s]}</g>`).join('')}${bohrung}</svg>`;
+}
+
+// Ausschnitt mit dem Ort eines Fachbereichs, für Karten und Kopfbilder
+export function zone(bereichId, { breite = 493, hoehe = 370, oben = 64 } = {}) {
+  const i = Object.keys(bereiche).indexOf(bereichId);
+  const x = Math.max(0, Math.min(B - breite, 160 + 320 * i - breite / 2));
+  return profil({ id: 'zo', bohrungen: false }).replace(/viewBox="[^"]*"/, `viewBox="${x} ${oben} ${breite} ${hoehe}" width="${breite}" height="${hoehe}"`).replace('</defs>', `</defs><rect x="${x}" y="${oben}" width="${breite}" height="${hoehe}" fill="${farben.himmel}"/>`);
 }

@@ -1,6 +1,10 @@
 ---
 import { logo } from '../../marke/logo.mjs';
-const { grund } = Astro.props;
+import { firma as ladeFirma, leistungen, tel, trennen } from '../lib/daten';
+import type { BereichId } from '../lib/marke';
+import Farbpunkt from './Farbpunkt.astro';
+const firma = await ladeFirma();
+const l = await leistungen();
 const punkte = [
   ['Leistungen', '/leistungen/'],
   ['Referenzen', '/referenzen/'],
@@ -9,35 +13,80 @@ const punkte = [
   ['Kontakt', '/kontakt/'],
 ];
 const hier = Astro.url.pathname.replace(import.meta.env.BASE_URL, '/');
+const lage = (url: string) => (hier === url ? 'page' : hier.startsWith(url) ? 'true' : undefined);
 ---
 
-<header class="kopf" style={`background:${grund}`}>
-  <div class="innen">
+<header class="kopf">
+  <div class="innen leiste">
     <a class="marke" href="/" aria-label="Steinwender & Partner, Startseite" set:html={logo()} />
-    <button class="menue" popovertarget="navigation" aria-label="Menü öffnen"><span></span><span></span><span></span></button>
-    <nav id="navigation" popover aria-label="Hauptnavigation">
-      <ul>{punkte.map(([name, url]) => <li><a href={url} aria-current={hier === url ? 'page' : hier.startsWith(url) ? 'true' : undefined}>{name}</a></li>)}</ul>
+    <nav aria-label="Hauptnavigation">
+      <ul>{punkte.map(([name, url]) => <li><a href={url} aria-current={lage(url)}>{name}</a></li>)}</ul>
     </nav>
+    <button class="menue" aria-haspopup="dialog" aria-label="Menü öffnen"><span class="wort" aria-hidden="true">Menü</span><span class="striche"></span></button>
   </div>
 </header>
 
+<dialog id="navigation" aria-label="Menü">
+  <div class="innen leiste">
+    <a class="marke" href="/" aria-label="Steinwender & Partner, Startseite" set:html={logo()} />
+    <button class="menue zu" aria-label="Menü schließen"><span class="wort" aria-hidden="true">Schließen</span><span class="striche"></span></button>
+  </div>
+  <div class="innen flaeche">
+    <nav aria-label="Seiten">
+      <ul class="gross">{punkte.map(([name, url], i) => <li style={`--i:${i}`}><a href={url} aria-current={lage(url)}>{name}</a></li>)}</ul>
+    </nav>
+    <nav aria-label="Fachbereiche">
+      <p class="leise" style="--i:2">Fachbereiche</p>
+      <ul class="fach">{l.map((e, i) => <li style={`--i:${i + 2}`}><a href={`/leistungen/${e.id}/`} aria-current={lage(`/leistungen/${e.id}/`)}><Farbpunkt id={e.id as BereichId} /><span>{trennen(e.data.titel)}</span></a></li>)}</ul>
+    </nav>
+    <p class="direkt" style="--i:7"><a href={tel(firma.telefon)}>{firma.telefon}</a><a href={`mailto:${firma.email}`}>{firma.email}</a></p>
+  </div>
+</dialog>
+
 <style>
-  .innen { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-block: 1.15rem; }
-  .marke { width: clamp(13.5rem, 20vw, 17rem); }
+  .kopf { position: sticky; top: 0; z-index: 5; background: rgb(255 255 255 / .86); backdrop-filter: saturate(1.6) blur(18px); view-transition-name: kopf; }
+  .leiste { display: flex; align-items: center; gap: 1.5rem clamp(1.25rem, 2.6vw, 2.5rem); height: var(--kopf); }
+  .marke { width: clamp(11.5rem, 17vw, 14rem); margin-right: auto; }
   .marke :global(svg) { width: 100%; }
-  nav a { display: flex; align-items: center; min-height: 2.75rem; color: var(--basalt); font-weight: 600; text-decoration: none; }
-  nav a:hover, nav a[aria-current] { color: var(--steinrot); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .45em; }
-  .menue { display: none; }
-  @media (min-width: 821px) {
-    nav { display: block; position: static; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; width: auto; height: auto; }
-    ul { display: flex; gap: clamp(1.25rem, 2.4vw, 2.25rem); }
-  }
-  @media (max-width: 820px) {
-    .menue { display: grid; gap: 5px; place-content: center; width: 3rem; height: 3rem; margin-right: -.6rem; background: none; border: 0; cursor: pointer; }
-    .menue span { width: 1.6rem; height: 3px; background: var(--basalt); }
-    nav { inset: 0 0 auto 0; width: 100%; max-width: none; margin: 0; border: 0; padding: 1.5rem var(--rand) 2rem; background: var(--steinrot); }
-    nav::backdrop { background: rgb(30 35 36 / .55); }
-    nav a, nav a:hover, nav a[aria-current] { min-height: 3.5rem; font-size: 1.5rem; color: #fff; }
-    nav a:focus-visible { outline-color: #fff; }
+  .leiste ul { display: flex; gap: clamp(1rem, 2.4vw, 2.25rem); }
+  .leiste li a { display: flex; align-items: center; min-height: 2.75rem; color: var(--basalt); font-size: 1rem; font-weight: 500; text-decoration: none; }
+  .leiste li a:hover, .leiste li a[aria-current] { color: var(--steinrot); }
+  .menue { display: inline-flex; align-items: center; gap: .7rem; min-height: 2.75rem; padding: 0 1.1rem; background: rgb(30 35 36 / .07); border: 0; border-radius: 99px; color: var(--basalt); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  .menue:hover { background: rgb(30 35 36 / .14); }
+  .menue:focus-visible { border-radius: 99px; }
+  .striche { position: relative; width: 1.15rem; height: .6rem; }
+  .striche::before, .striche::after { content: ''; position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor; }
+  .striche::before { top: 0; }
+  .striche::after { bottom: 0; }
+  .zu .striche::before { top: calc(50% - 1px); rotate: 45deg; }
+  .zu .striche::after { bottom: calc(50% - 1px); rotate: -45deg; }
+
+  dialog { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; color: inherit; overflow-y: auto; overscroll-behavior: contain; }
+  dialog[open] { animation: oeffnen .35s var(--weich); }
+  dialog::backdrop { background: none; }
+  dialog .leiste { position: sticky; top: 0; background: #fff; z-index: 1; }
+  @keyframes oeffnen { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  dialog[open] :is(li, p) { animation: rein .55s var(--weich) both; animation-delay: calc(60ms + var(--i, 0) * 35ms); }
+  @keyframes rein { from { opacity: 0; translate: 0 -1rem; } }
+  .flaeche { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(1.75rem, 4vw, 3rem) clamp(2rem, 8vw, 8rem); align-items: start; padding-block: clamp(1.25rem, 5vh, 4rem) 2rem; }
+  dialog a { text-decoration: none; color: var(--basalt); }
+  dialog a:hover, dialog a[aria-current] { color: var(--steinrot); }
+  .gross a { display: block; padding-block: .1em; font-size: clamp(2.35rem, min(6.2vw, 9.5vh), 5.5rem); font-weight: 600; line-height: 1.1; letter-spacing: -.04em; }
+  .fach a { display: flex; align-items: center; gap: .9rem; min-height: 3.25rem; font-size: 1.25rem; font-weight: 500; line-height: 1.2; }
+  .direkt { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .25rem 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgb(30 35 36 / .15); font-weight: 600; }
+  .direkt a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  @media (max-width: 960px) { .kopf nav { display: none; } }
+  @media (max-width: 720px) {
+    .flaeche { grid-template-columns: 1fr; }
+    .fach a { min-height: 2.75rem; font-size: 1.125rem; }
+    .wort { display: none; }
+    .menue { width: 2.75rem; padding: 0; justify-content: center; }
   }
 </style>
+
+<script>
+  const d = document.querySelector<HTMLDialogElement>('#navigation')!;
+  document.querySelector('.kopf .menue')!.addEventListener('click', () => d.showModal());
+  d.querySelector('.zu')!.addEventListener('click', () => d.close());
+  addEventListener('pagehide', () => d.close()); // sonst steht das Menü beim Zurückgehen noch offen
+</script>

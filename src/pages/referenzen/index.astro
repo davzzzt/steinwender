@@ -1,7 +1,7 @@
 ---
 import Basis from '../../layouts/Basis.astro';
 import Projekt from '../../components/Projekt.astro';
-import Signatur from '../../components/Signatur.astro';
+import Farbpunkt from '../../components/Farbpunkt.astro';
 import { bereiche, type BereichId } from '../../lib/marke';
 import { projekte, trennen } from '../../lib/daten';
 const p = await projekte();
@@ -14,7 +14,7 @@ const ids = (Object.keys(bereiche) as BereichId[]).filter((b) => p.some((e) => e
     <p class="vorspann">Projekte aus allen Fachbereichen. Filtern Sie nach dem Thema, das Sie interessiert.</p>
     <div class="filter" role="group" aria-label="Nach Fachbereich filtern" hidden>
       <button aria-pressed="true" data-filter="">Alle</button>
-      {ids.map((b) => <button aria-pressed="false" data-filter={b}><Signatur id={b} />{trennen(bereiche[b].kurz)}</button>)}
+      {ids.map((b) => <button aria-pressed="false" data-filter={b}><Farbpunkt id={b} />{trennen(bereiche[b].kurz)}</button>)}
     </div>
     <p class="anzahl leise" role="status">{p.length} Projekte</p>
   </div>
@@ -22,16 +22,16 @@ const ids = (Object.keys(bereiche) as BereichId[]).filter((b) => p.some((e) => e
 </Basis>
 
 <style>
-  .kopfteil { padding-block: clamp(2rem, 5vw, 4.5rem) 1.5rem; display: grid; gap: 1rem; }
-  .filter { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .75rem; }
+  .kopfteil { padding-bottom: 2rem; }
+  .filter { display: flex; gap: .5rem; margin: 1rem calc(-1 * var(--rand)) 0; padding: .4rem var(--rand); overflow-x: auto; scrollbar-width: none; }
   .filter[hidden] { display: none; }
-  button { display: inline-flex; align-items: center; gap: .65rem; min-height: 2.9rem; padding: .35rem .95rem; background: #fff; border: 2px solid var(--basalt); color: inherit; font: inherit; font-size: 1.0625rem; font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; }
-  button :global(.signatur) { width: 2.1rem; height: 1.4rem; border-width: 1.5px; }
-  button:hover { background: var(--kalk); }
-  button[aria-pressed='true'] { background: var(--steinrot); border-color: var(--steinrot); color: #fff; }
-  button[aria-pressed='true'] :global(.signatur) { border-color: #fff; }
-  .liste { padding-bottom: clamp(4rem, 8vw, 7rem); }
-  .liste :global(h2) { font-size: 1.45rem; line-height: 1.15; }
+  button { flex: none; display: inline-flex; align-items: center; gap: .55rem; min-height: 2.85rem; padding: .3rem 1.15rem .3rem .6rem; background: var(--kalk); border: 0; border-radius: 99px; color: inherit; font: inherit; font-size: 1rem; font-weight: 500; line-height: 1.2; cursor: pointer; }
+  button:first-child { padding-left: 1.15rem; }
+  button:hover { background: #DEE3DF; }
+  button:focus-visible { border-radius: 99px; }
+  button[aria-pressed='true'] { background: var(--basalt); color: #fff; }
+  @media (min-width: 900px) { .filter { flex-wrap: wrap; overflow: visible; } }
+  .liste { padding-bottom: clamp(4rem, 8vw, 8rem); }
   .liste :global([hidden]) { display: none; }
 </style>
 

@@ -2,14 +2,15 @@
 import { getEntry } from 'astro:content';
 import Basis from '../layouts/Basis.astro';
 import Bohrprofil from '../components/Bohrprofil.astro';
+import Anfrage from '../components/Anfrage.astro';
 import { profil } from '../../marke/profil.mjs';
 const u = (await getEntry('unternehmen', 'unternehmen'))!.data;
 ---
 
-<Basis titel="Unternehmen" beschreibung={u.beschreibung} grund="var(--himmel)" pfad={[{ name: 'Unternehmen', url: '/unternehmen/' }]}>
+<Basis titel="Unternehmen" beschreibung={u.beschreibung} pfad={[{ name: 'Unternehmen', url: '/unternehmen/' }]}>
   <header>
-    <div class="innen"><h1>{u.titel}</h1><p class="vorspann">{u.einleitung}</p></div>
-    <div class="ausschnitt" set:html={profil({ id: 'un', bohrungen: false })} />
+    <div class="innen kopfteil"><h1>{u.titel}</h1><p class="vorspann">{u.einleitung}</p></div>
+    <div class="innen"><div class="ausschnitt" set:html={profil({ id: 'un', bohrungen: false })} /></div>
   </header>
   <section class="band">
     <div class="innen"><h2>Darauf können Sie sich verlassen</h2><ul>{u.grundsaetze.map((g) => <li><h3>{g.titel}</h3><p>{g.text}</p></li>)}</ul></div>
@@ -20,19 +21,20 @@ const u = (await getEntry('unternehmen', 'unternehmen'))!.data;
       <Bohrprofil schichten={u.geschichte.map((g) => ({ titel: g.jahr, text: g.text, signatur: g.signatur }))} />
     </div>
   </section>
+  <Anfrage />
 </Basis>
 
 <style>
-  header { background: var(--himmel); overflow: clip; }
-  header .innen { display: grid; gap: 1.1rem; padding-block: clamp(1.5rem, 3vw, 2.5rem) 1.5rem; position: relative; z-index: 1; }
-  .ausschnitt :global(svg) { width: 100%; min-width: 1200px; margin-left: max(-700px, min(0px, 100vw - 1200px)); height: auto; }
-  .ausschnitt { max-height: clamp(16rem, 34vw, 34rem); overflow: hidden; }
-  section h2 { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
-  ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2rem clamp(1.5rem, 4vw, 3.5rem); }
-  li { border-left: 5px solid var(--steinrot); padding-left: 1.25rem; }
-  li h3 { font-size: 1.45rem; margin-bottom: .5rem; }
-  .geschichte { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem clamp(2rem, 6vw, 6rem); }
-  .geschichte > div { display: grid; gap: 1rem; align-content: start; }
+  .kopfteil { padding-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .ausschnitt { background: var(--himmel); border-radius: calc(var(--r) * 1.35); overflow: hidden; }
+  .ausschnitt :global(svg) { width: 100%; min-width: 900px; margin-left: min(0px, (100vw - 940px) * .5); max-width: none; margin-bottom: -7%; }
+  section h2 { margin-bottom: clamp(2rem, 4vw, 4rem); }
+  ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: clamp(1rem, 1.6vw, 1.5rem); }
+  li { background: var(--kalk); border-radius: var(--r); padding: clamp(1.75rem, 3vw, 2.75rem); }
+  li h3 { font-size: 1.6rem; margin-bottom: .75rem; }
+  li p { color: var(--schiefer); font-size: 1.125rem; }
+  .geschichte { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem clamp(2rem, 7vw, 8rem); }
+  .geschichte > div { display: grid; gap: 1.5rem; align-content: start; align-self: start; position: sticky; top: calc(var(--kopf) + 3rem); }
   .geschichte h2 { margin: 0; }
-  @media (max-width: 820px) { .geschichte { grid-template-columns: 1fr; } }
+  @media (max-width: 820px) { .geschichte { grid-template-columns: 1fr; } .geschichte > div { position: static; } }
 </style>

@@ -4,120 +4,110 @@ import Basis from '../layouts/Basis.astro';
 import Projekt from '../components/Projekt.astro';
 import Person from '../components/Person.astro';
 import Bohrprofil from '../components/Bohrprofil.astro';
-import Signatur from '../components/Signatur.astro';
+import Fachkarte from '../components/Fachkarte.astro';
+import Anfrage from '../components/Anfrage.astro';
 import { profil } from '../../marke/profil.mjs';
-import { firma as ladeFirma, leistungen, projekte, team, tel, trennen } from '../lib/daten';
-import type { BereichId } from '../lib/marke';
+import { leistungen, projekte, team, trennen } from '../lib/daten';
 
 const s = (await getEntry('startseite', 'startseite'))!.data;
-const firma = await ladeFirma();
 const l = await leistungen();
-const p = (await projekte()).filter((e) => e.data.startseite).slice(0, 3);
+const p = (await projekte()).sort((a, b) => Number(b.data.startseite) - Number(a.data.startseite)).slice(0, 6);
 const leitung = (await team()).filter((e) => e.data.gruppe === 'geschaeftsfuehrung');
 ---
 
-<Basis beschreibung={s.beschreibung} grund="var(--himmel)">
+<Basis beschreibung={s.beschreibung}>
   <section class="buehne">
     <div class="innen titel">
       <h1>{trennen(s.titel)}</h1>
       <p class="vorspann">{s.einleitung}</p>
       <div class="knoepfe"><a class="knopf" href="/referenzen/">Referenzen ansehen</a><a class="knopf hohl" href="/kontakt/">Kontakt aufnehmen</a></div>
     </div>
-    <div class="rollen">
-      <div class="schnitt">
-        <Fragment set:html={profil({ klasse: 'profil' })} />
-        <nav aria-label="Fachbereiche">
-          {l.map((e, i) => (
-            <a href={`/leistungen/${e.id}/`} data-zone={e.id} style={`--i:${i}`}>
-              <span class="rohr"></span>
-              <Signatur id={e.id as BereichId} />
-              <strong>{trennen(e.data.titel)}</strong>
-              <span class="kurz">{e.data.kurz}</span>
-            </a>
-          ))}
-        </nav>
-      </div>
+    <div class="schnitt" set:html={profil({ klasse: 'profil', bohrungen: false })} />
+  </section>
+
+  <section class="band fach">
+    <div class="innen">
+      <div class="zeile"><h2>Sechs Fachbereiche, ein Projekt</h2><a class="textlink pfeil" href="/leistungen/">Alle Leistungen</a></div>
+      <ul class="karten">{l.map((e) => <Fachkarte bereich={e} />)}</ul>
     </div>
   </section>
 
-  <section class="band">
+  <section class="band kalk">
     <div class="innen vorgehen">
       <div><h2>{s.vorgehenTitel}</h2><p class="vorspann">{s.vorgehenText}</p></div>
       <Bohrprofil schichten={s.schritte} />
     </div>
   </section>
 
-  <section class="band kalk">
-    <div class="innen">
-      <div class="zeile"><h2>{s.referenzenTitel}</h2><a href="/referenzen/">Alle Referenzen</a></div>
-      <div class="auswahl">{p.map((e, i) => <Projekt projekt={e} gross={i === 0} />)}</div>
+  <section class="band projektband">
+    <div class="innen zeile">
+      <h2 id="projekte">{s.referenzenTitel}</h2>
+      <div class="steuerung"><button data-schritt="-1" aria-label="Vorherige Projekte" hidden></button><button data-schritt="1" aria-label="Weitere Projekte" hidden></button><a class="textlink pfeil" href="/referenzen/">Alle Referenzen</a></div>
     </div>
+    <div class="reihe" role="region" aria-labelledby="projekte" tabindex="0">{p.map((e) => <Projekt projekt={e} gross />)}</div>
   </section>
 
   <section class="band">
     <div class="innen leute">
-      <div class="text"><h2>{s.teamTitel}</h2><p class="vorspann">{s.teamText}</p><a class="knopf hohl" href="/team/">Team kennenlernen</a></div>
+      <div class="text"><h2>{s.teamTitel}</h2><p class="vorspann">{s.teamText}</p><a class="knopf" href="/team/">Team kennenlernen</a></div>
       {leitung.map((e) => <Person person={e} profil={false} />)}
     </div>
   </section>
 
-  <section class="band anfrage">
-    <div class="innen">
-      <h2>Sie haben eine Fläche, ein Vorhaben oder eine offene Frage?</h2>
-      <p class="vorspann">Rufen Sie an oder schreiben Sie uns. Hilfreich sind Lage, Zeitplan und vorhandene Unterlagen.</p>
-      <p class="wege"><a href={tel(firma.telefon)}>{firma.telefon}</a><a href={`mailto:${firma.email}`}>{firma.email}</a></p>
-    </div>
-  </section>
+  <Anfrage />
 </Basis>
 
 <style>
-  .buehne { background: var(--himmel); overflow: clip; }
-  .titel { display: grid; gap: 1.1rem; padding-top: clamp(1.25rem, 3vw, 2.25rem); position: relative; z-index: 1; }
-  h1 { max-width: 15em; }
-  .titel .vorspann { max-width: 40em; }
-  .rollen { overflow-x: auto; margin-top: -4rem; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: #fff var(--steinrot); }
-  .schnitt { position: relative; min-width: 1500px; container-type: inline-size; }
-  .schnitt :global(.profil) { width: 100%; }
-  .schnitt nav { display: grid; grid-template-columns: repeat(6, 1fr); background: var(--steinrot); }
-  .schnitt nav a { display: grid; align-content: start; gap: .5rem; padding: 0 1rem 2.6rem 12.5%; color: #fff; text-decoration: none; line-height: 1.25; scroll-snap-align: start; }
-  .schnitt nav a::after { content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--i) * 100% / 6); width: calc(100% / 6); }
-  .schnitt nav a:focus-visible { outline: 0; }
-  .schnitt nav a:focus-visible::after { outline: 3px solid var(--steinrot); outline-offset: -6px; box-shadow: inset 0 0 0 3px #fff; }
-  .schnitt strong { font-size: 1.25rem; line-height: 1.15; }
-  .schnitt nav a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
-  .schnitt nav :global(.signatur) { border-color: #fff; }
-  .rohr { height: 1.5rem; width: .3646cqw; margin: 0 0 -.5rem -.1823cqw; background: linear-gradient(90deg, #fff 31.4%, var(--basalt) 31.4% 68.6%, #fff 68.6%); }
-  .schnitt nav :global(.signatur) { margin-left: -.1823cqw; }
-  .kurz { font-size: 1.0625rem; }
-  .schnitt :global(.zone) { transition: opacity .25s; }
-  .schnitt:has(nav a:is(:hover, :focus-visible)) :global(.zone) { opacity: .28; }
-  .schnitt:has([data-zone='land-forstwirtschaft']:is(:hover, :focus-visible)) :global(.zone[data-zone='land-forstwirtschaft']),
-  .schnitt:has([data-zone='angewandte-oekologie']:is(:hover, :focus-visible)) :global(.zone[data-zone='angewandte-oekologie']),
-  .schnitt:has([data-zone='raum-umweltvertraeglichkeit']:is(:hover, :focus-visible)) :global(.zone[data-zone='raum-umweltvertraeglichkeit']),
-  .schnitt:has([data-zone='montangeologie']:is(:hover, :focus-visible)) :global(.zone[data-zone='montangeologie']),
-  .schnitt:has([data-zone='geologie-hydrogeologie']:is(:hover, :focus-visible)) :global(.zone[data-zone='geologie-hydrogeologie']),
-  .schnitt:has([data-zone='altlasten-sanierung']:is(:hover, :focus-visible)) :global(.zone[data-zone='altlasten-sanierung']) { opacity: 1; }
+  .buehne { background: var(--himmel); overflow: clip; margin-top: calc(-1 * var(--kopf)); padding-top: var(--kopf); }
+  .titel { display: grid; gap: 1.5rem; padding-top: clamp(2.5rem, 6vw, 5.5rem); position: relative; z-index: 1; }
+  h1 { max-width: 11em; }
+  .titel .vorspann { color: var(--basalt); }
+  .titel .knoepfe { margin-top: .5rem; }
+  .titel .hohl { background: #fff; }
+  .schnitt { margin-top: 1rem; }
+  .schnitt :global(.profil) { width: 100%; min-width: 1150px; max-width: none; margin-left: min(0px, (100vw - 1150px) * .55); }
   .schnitt :global(.rotor) { animation: dreh 16s linear infinite; }
   @keyframes dreh { to { rotate: 360deg; } }
-  @media (min-width: 1100px) {
-    .rollen { overflow: visible; margin-top: clamp(-7rem, -4.4vw, -3rem); }
-    .schnitt { min-width: 0; }
-  }
-
-  .vorgehen { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); }
-  .vorgehen > div { display: grid; gap: 1.25rem; align-content: start; }
-  .auswahl { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 2rem; }
-  .auswahl > :global(:first-child) { grid-column: 1 / -1; }
-  .leute { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 2.5rem 2rem; align-items: end; }
-  .leute .text { display: grid; gap: 1.25rem; justify-items: start; align-self: center; padding-right: 2rem; }
-  .anfrage { background: var(--himmel); }
-  .anfrage .innen { display: grid; gap: 1.1rem; }
-  .anfrage h2 { max-width: 18em; }
-  .wege { display: flex; flex-wrap: wrap; gap: .5rem 2.5rem; font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem); font-weight: 700; }
-  .wege a { overflow-wrap: anywhere; }
+  @media (min-width: 1200px) { .schnitt { margin-top: -5.5vw; } }
+  .fach { position: relative; margin-top: calc(-1 * var(--r) * 1.5); background: #fff; border-radius: calc(var(--r) * 1.5) calc(var(--r) * 1.5) 0 0; }
+  .karten { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 1.6vw, 1.5rem); }
+  .vorgehen { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem clamp(2rem, 7vw, 8rem); }
+  .vorgehen > div { display: grid; gap: 1.5rem; align-content: start; position: sticky; top: calc(var(--kopf) + 3rem); align-self: start; }
+  .projektband { overflow: clip; }
+  .steuerung { display: flex; align-items: center; gap: .6rem; }
+  .steuerung a { margin-left: .75rem; }
+  .steuerung button { display: grid; place-items: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: rgb(30 35 36 / .08); color: var(--basalt); cursor: pointer; }
+  .steuerung button[hidden] { display: none; }
+  .steuerung button:hover { background: rgb(30 35 36 / .16); }
+  .steuerung button:disabled { opacity: .35; cursor: default; }
+  .steuerung button::before { content: ''; width: .6rem; height: .6rem; border: solid currentColor; border-width: 2px 2px 0 0; rotate: 45deg; translate: -.12rem 0; }
+  .steuerung button:first-child::before { rotate: -135deg; translate: .12rem 0; }
+  .reihe { --seite: max(var(--rand), (100vw - 1320px) / 2); display: grid; grid-auto-flow: column; grid-auto-columns: min(34rem, 82vw); gap: 1.75rem; padding: .5rem var(--seite) 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--seite); scrollbar-width: none; }
+  .reihe > :global(*) { scroll-snap-align: start; }
+  .leute { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 2.5rem 1.75rem; align-items: center; }
+  .leute .text { display: grid; gap: 1.5rem; justify-items: start; padding-right: 2.5rem; }
+  .projektband + .band { padding-top: 0; }
+  @media (max-width: 960px) { .karten { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 820px) {
-    .vorgehen, .auswahl { grid-template-columns: 1fr; }
+    .vorgehen { grid-template-columns: 1fr; }
+    .vorgehen > div { position: static; }
     .leute { grid-template-columns: 1fr 1fr; gap: 2rem 1rem; }
     .leute .text { grid-column: 1 / -1; padding: 0; }
   }
+  @media (max-width: 600px) { .karten { grid-template-columns: 1fr; } }
 </style>
+
+<script>
+  const reihe = document.querySelector<HTMLElement>('.reihe')!;
+  const knoepfe = [...document.querySelectorAll<HTMLButtonElement>('[data-schritt]')];
+  const stand = () => {
+    knoepfe[0].disabled = reihe.scrollLeft < 8;
+    knoepfe[1].disabled = reihe.scrollLeft > reihe.scrollWidth - reihe.clientWidth - 8;
+  };
+  for (const k of knoepfe) {
+    k.hidden = false;
+    k.addEventListener('click', () => reihe.scrollBy({ left: Number(k.dataset.schritt) * (reihe.firstElementChild!.clientWidth + 28), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+  }
+  reihe.addEventListener('scroll', stand, { passive: true });
+  stand();
+</script>

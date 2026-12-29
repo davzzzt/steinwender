@@ -4,7 +4,7 @@ Alle Dateien hier werden mit `npm run cd` erzeugt. Dauerhafte Änderungen deshal
 
 ## Zuerst die Schrift installieren
 
-Alle Dateien aus `schriften/` markieren, Rechtsklick, „Für alle Benutzer installieren“. Ohne Source Sans 3 weicht Office auf eine andere Schrift aus, und Umbrüche verschieben sich.
+Alle Dateien aus `schriften/` markieren, Rechtsklick, „Für alle Benutzer installieren“. Ohne Hanken Grotesk weicht Office auf eine andere Schrift aus, und Umbrüche verschieben sich.
 
 ## Word und PowerPoint (`vorlagen/`)
 
@@ -32,4 +32,4 @@ Druck-PDF je Person, 85 × 55 mm mit 3 mm Anschnitt, Endformat als TrimBox hinte
 
 ## Logo und Grafiken
 
-`logo/` enthält alle Fassungen als SVG für Druck und Web und als PNG für Office. `grafiken/` enthält den Profilschnitt und die Signaturen der Fachbereiche. Regeln und Farbwerte stehen in `leitfaden/CD-Leitfaden.pdf`.
+`logo/` enthält alle Fassungen als SVG für Druck und Web und als PNG für Office: das Logo mit Namensfeld, das Kürzel S&P und das quadratische Zeichen für Profilbilder. `grafiken/` enthält den Profilschnitt und je Fachbereich einen Ausschnitt daraus. Regeln und Farbwerte stehen in `leitfaden/CD-Leitfaden.pdf`.

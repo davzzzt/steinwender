@@ -9,11 +9,10 @@ interface Props {
   titel?: string;
   beschreibung: string;
   bild?: string;
-  grund?: string;
   pfad?: { name: string; url: string }[];
   index?: boolean;
 }
-const { titel, beschreibung, bild = '/og/start.png', grund = 'var(--weiss)', pfad = [], index = true } = Astro.props;
+const { titel, beschreibung, bild = '/og/start.png', pfad = [], index = true } = Astro.props;
 const firma = await ladeFirma();
 const url = new URL(Astro.url.pathname, Astro.site);
 const abs = (p: string) => new URL(import.meta.env.BASE_URL.replace(/\/$/, '') + p, Astro.site).href;
@@ -72,7 +71,7 @@ const variablen = Object.entries(farben).map(([k, v]) => `--${k}:${v}`).join(';'
   <body>
     <a class="sprung" href="#inhalt">Zum Inhalt</a>
     {firma.entwurf && <aside class="entwurf" aria-label="Hinweis">Entwurf: Projekte, Personen, Telefonnummern und Jahreszahlen sind Musterinhalte.</aside>}
-    <Kopf grund={grund} />
+    <Kopf />
     <main id="inhalt"><slot /></main>
     <Fuss />
   </body>

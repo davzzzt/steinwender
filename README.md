@@ -16,7 +16,7 @@ npm test           # Build prüfen: Links, SEO, Barrierefreiheit, Bedienung
 npm run cd         # alle Dateien in corporate-design/ neu erzeugen
 ```
 
-`npm run cd` benötigt für die Vorschaubilder im Leitfaden zusätzlich LibreOffice und Poppler. Einzelne Teile gehen auch ohne, zum Beispiel `npm run cd -- druck`. Browser für Tests und PDFs einmalig installieren: `npx playwright install chromium`.
+`npm run cd` benötigt für die Vorschaubilder im Leitfaden zusätzlich LibreOffice und Poppler sowie die installierten Schriften aus `corporate-design/schriften/`. Einzelne Teile gehen auch ohne, zum Beispiel `npm run cd -- druck`. Browser für Tests und PDFs einmalig installieren: `npx playwright install chromium`.
 
 ## Aufbau
 
@@ -25,7 +25,7 @@ npm run cd         # alle Dateien in corporate-design/ neu erzeugen
 | `src/inhalte/` | alle Texte, Projekte, Personen und Firmendaten |
 | `src/pages/`, `src/components/` | Seiten und Bausteine der Website |
 | `public/admin/` | Redaktionssystem (Decap CMS) |
-| `marke/` | Farben, Signaturen, Logo, Profilschnitt, Karten, Platzhalterporträts |
+| `marke/` | Farben, Logo und Kürzel, Profilschnitt, Karten, Platzhalterporträts |
 | `corporate-design/` | fertige Vorlagen, Logos, Visitenkarten, Signaturen, Leitfaden |
 | `werkzeuge/` | Erzeugung des Corporate Designs und Prüfung der Website |
 

@@ -1,9 +1,9 @@
 // Farbsystem. Einzige Quelle für Website, Vorlagen und Leitfaden.
 // Leitfarbe ist das Steinrot des bestehenden Logos. Die sechs Fachbereichsfarben
-// folgen der Logik einer geologischen Karte: jede Einheit hat Farbe und Signatur.
+// folgen der Logik einer geologischen Karte: jede Einheit hat ihre feste Farbe.
 export const farben = {
   steinrot: '#85111F', // Leitfarbe: Logo, Flächen, Links, Schaltflächen
-  steinrotTief: '#5E0A15', // Struktur im Steinrot, gedrückte Zustände
+  steinrotTief: '#5E0A15', // Schichten im Fels, gedrückte Zustände
   basalt: '#1E2324', // Text
   schiefer: '#566063', // Text, zurückgenommen
   kalk: '#EEF1EE', // ruhige Flächen
@@ -12,14 +12,14 @@ export const farben = {
   weiss: '#FFFFFF',
 };
 
-// Je Fachbereich eine Legendenfarbe mit Signatur. Rot bleibt der Marke vorbehalten.
+// Je Fachbereich eine Legendenfarbe. Rot bleibt der Marke vorbehalten.
 export const bereiche = {
-  'land-forstwirtschaft': { kurz: 'Land- und Forstwirtschaft', farbe: '#B4C77F', dunkel: '#4B6424', signatur: 'wiese' },
-  'angewandte-oekologie': { kurz: 'Angewandte Ökologie', farbe: '#93C9B4', dunkel: '#1F6150', signatur: 'feucht' },
-  'raum-umweltvertraeglichkeit': { kurz: 'Raum- und Umweltverträglichkeitsstudien', farbe: '#F0D480', dunkel: '#75590A', signatur: 'parzelle' },
-  montangeologie: { kurz: 'Montangeologie', farbe: '#E5AE6B', dunkel: '#7F4A10', signatur: 'schotter' },
-  'geologie-hydrogeologie': { kurz: 'Geologie und Hydrogeologie', farbe: '#93BEDD', dunkel: '#1B5A85', signatur: 'kalkstein' },
-  'altlasten-sanierung': { kurz: 'Altlasten und Sanierungen', farbe: '#C5B2D8', dunkel: '#5B3E7C', signatur: 'anschuettung' },
+  'land-forstwirtschaft': { kurz: 'Land- und Forstwirtschaft', farbe: '#B4C77F', dunkel: '#4B6424' },
+  'angewandte-oekologie': { kurz: 'Angewandte Ökologie', farbe: '#93C9B4', dunkel: '#1F6150' },
+  'raum-umweltvertraeglichkeit': { kurz: 'Raum- und Umweltverträglichkeitsstudien', farbe: '#F0D480', dunkel: '#75590A' },
+  montangeologie: { kurz: 'Montangeologie', farbe: '#E5AE6B', dunkel: '#7F4A10' },
+  'geologie-hydrogeologie': { kurz: 'Geologie und Hydrogeologie', farbe: '#93BEDD', dunkel: '#1B5A85' },
+  'altlasten-sanierung': { kurz: 'Altlasten und Sanierungen', farbe: '#C5B2D8', dunkel: '#5B3E7C' },
 };
 
 // Diagrammfarben in fester Reihenfolge. Auf Unterscheidbarkeit bei Farbfehlsichtigkeit geprüft (benachbarte Paare),

@@ -70,12 +70,24 @@ const aufgaben = [
     await p.evaluate(axe);
     for (const v of (await p.evaluate(() => axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] }))).violations) axeFunde.set(v.id, [...(axeFunde.get(v.id) ?? [`${v.help}: ${v.nodes[0].html.slice(0, 140)}`]), s]);
   }))),
-  () => mitSeite({ ...handy, name: 'Menü' }, async (p) => {
+  ...[desktop, handy].map((o) => () => mitSeite({ ...o, name: `Menü ${o.viewport.width}` }, async (p) => {
     await p.goto(basis + ordner + '/');
-    await p.getByRole('button', { name: 'Menü öffnen' }).click();
-    await p.locator('#navigation').getByRole('link', { name: 'Team' }).click();
+    const menue = p.locator('#navigation');
+    const auf = () => p.getByRole('button', { name: 'Menü öffnen' }).click();
+    await auf();
+    const r = await menue.boundingBox();
+    pruefe(r.x === 0 && r.y === 0 && r.width === o.viewport.width && r.height === o.viewport.height, `Menü füllt den Bildschirm nicht: ${JSON.stringify(r)}`);
+    await p.evaluate(axe);
+    for (const v of (await p.evaluate(() => axe.run('#navigation', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }))).violations) fehler.push(`Menü: ${v.id}: ${v.nodes[0].html.slice(0, 140)}`);
+    await p.keyboard.press('Escape');
+    pruefe(!(await menue.isVisible()), 'Menü schließt nicht mit Escape');
+    await auf();
+    await p.getByRole('button', { name: 'Menü schließen' }).click();
+    pruefe(!(await menue.isVisible()), 'Menü schließt nicht über den Knopf');
+    await auf();
+    await menue.getByRole('link', { name: 'Team' }).click();
     await p.waitForURL('**/team/');
-  }),
+  })),
   () => mitSeite({ ...desktop, name: 'Filter' }, async (p) => {
     await p.goto(basis + ordner + '/referenzen/');
     const karten = p.locator('.liste > article:visible');
@@ -94,12 +106,13 @@ const aufgaben = [
     await p.keyboard.press('Escape');
     pruefe((await p.locator('dialog[open]').count()) === 0, 'Profil schließt nicht mit Escape');
   }),
-  () => mitSeite({ ...desktop, name: 'Profilschnitt' }, async (p) => {
+  () => mitSeite({ ...desktop, name: 'Projektreihe' }, async (p) => {
     await p.goto(basis + ordner + '/');
-    await p.mouse.move(1280 * 0.42, 560);
-    await p.waitForTimeout(400);
-    const o = await p.evaluate(() => [...document.querySelectorAll('.zone')].map((z) => +getComputedStyle(z).opacity));
-    pruefe(o.filter((x) => x === 1).length === 1, `Hervorhebung im Profilschnitt: ${o}`);
+    const zurueck = p.getByRole('button', { name: 'Vorherige Projekte' }), weiter = p.getByRole('button', { name: 'Weitere Projekte' });
+    pruefe(await zurueck.isDisabled(), 'Projektreihe: Zurück ist am Anfang aktiv');
+    await weiter.click();
+    await p.waitForTimeout(300);
+    pruefe((await p.locator('.reihe').evaluate((e) => e.scrollLeft)) > 200 && !(await zurueck.isDisabled()), 'Projektreihe bewegt sich nicht');
   }),
 ];
 await Promise.all(Array.from({ length: 6 }, async () => { while (aufgaben.length) await aufgaben.shift()(); }));

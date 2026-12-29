@@ -1,7 +1,6 @@
 // Kartengrafik für Referenzprojekte ohne Foto: erfundenes Gelände, aus dem Projektnamen erzeugt.
 import { contours } from 'd3-contour';
 import { farben, bereiche } from './farben.mjs';
-import { pattern } from './signaturen.mjs';
 import { zufall, rauschen } from './zufall.mjs';
 
 export function karte(name, bereichIds, { breite = 1200, hoehe = 800 } = {}) {
@@ -26,16 +25,13 @@ export function karte(name, bereichIds, { breite = 1200, hoehe = 800 } = {}) {
   const q = (t) => sortiert[Math.floor(t * (sortiert.length - 1))];
 
   const b1 = bereiche[bereichIds[0]];
-  const b2 = bereiche[bereichIds[1]] ?? { farbe: '#D9DDD3', dunkel: '#6D7A70', signatur: 'sand' };
-  const flaeche = (t, f, id) => {
-    const d = pfad(c.contour(einheit, q(t)));
-    return `<path d="${d}" fill="${f}"/>${id ? `<path d="${d}" fill="url(#${id})"/>` : ''}<path d="${d}" fill="none" stroke="${farben.basalt}" stroke-width="1.6"/>`;
-  };
+  const b2 = bereiche[bereichIds[1]] ?? { farbe: '#D9DDD3', dunkel: '#6D7A70' };
+  const flaeche = (t, f) => `<path d="${pfad(c.contour(einheit, q(t)))}" fill="${f}"/>`;
   const min = Math.min(...berg), max = Math.max(...berg), stufen = 17;
   let linien = '';
   for (let i = 1; i < stufen; i++) {
     const d = pfad(c.contour(berg, min + ((max - min) * i) / stufen));
-    linien += `<path d="${d}" fill="none" stroke="${farben.basalt}" stroke-opacity="${i % 5 ? 0.3 : 0.62}" stroke-width="${i % 5 ? 1.1 : 2}"/>`;
+    linien += `<path d="${d}" fill="none" stroke="${farben.basalt}" stroke-opacity="${i % 5 ? 0.16 : 0.34}" stroke-width="${i % 5 ? 1.1 : 2}"/>`;
   }
   // Profillinie A–B mit Bohrpunkten
   const y1 = hoehe * (0.25 + rnd() * 0.5), y2 = hoehe * (0.25 + rnd() * 0.5);
@@ -46,5 +42,5 @@ export function karte(name, bereichIds, { breite = 1200, hoehe = 800 } = {}) {
     punkte += `<circle cx="${x}" cy="${y}" r="10" fill="${farben.weiss}" stroke="${farben.basalt}" stroke-width="2.5"/><path d="M${x} ${y - 10}a10 10 0 0 1 0 20z" fill="${farben.basalt}"/>`;
   }
   const ende = (x, y) => `<path d="M${x} ${y - 24}v48" stroke="${farben.basalt}" stroke-width="5"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${breite} ${hoehe}" preserveAspectRatio="xMidYMid slice"><defs>${pattern(b1.signatur, 'a', b1.dunkel, 1.15)}${pattern(b2.signatur, 'b', b2.dunkel, 1.15)}</defs><rect width="${breite}" height="${hoehe}" fill="#FBF5E3"/>${flaeche(0.34, '#EBDDB4')}${flaeche(0.56, b2.farbe, 'b')}${flaeche(0.76, b1.farbe, 'a')}${linien}<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${farben.basalt}" stroke-width="2.5" stroke-dasharray="26 8 5 8"/>${ende(x1, y1)}${ende(x2, y2)}${punkte}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${breite} ${hoehe}" preserveAspectRatio="xMidYMid slice"><rect width="${breite}" height="${hoehe}" fill="#F6F4EC"/>${flaeche(0.34, '#E9E6D8')}${flaeche(0.56, b2.farbe)}${flaeche(0.76, b1.farbe)}${linien}<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${farben.basalt}" stroke-width="2.5" stroke-dasharray="26 8 5 8"/>${ende(x1, y1)}${ende(x2, y2)}${punkte}</svg>`;
 }
