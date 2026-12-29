@@ -40,9 +40,11 @@ export function zeichen({ feld = farben.steinrot, innen = farben.weiss } = {}) {
 }
 
 // Rote Fläche mit übergroßem Kürzel Ton in Ton, für Kapitel, Umschläge und Kartenrückseiten.
-// Alle drei Zeichen sind in voller Breite zu sehen, nur der untere Rand schneidet sie leicht an.
-export function flaeche(b, h, { feld = farben.steinrot, ton = '#96182A', rand = 0.1 } = {}) {
-  const s = sp(), k = (b * (1 - 2 * rand)) / (s.r - s.l);
-  const unten = h + (s.u - s.o) * k * 0.1;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${b} ${h}" width="${b}" height="${h}"><rect width="${b}" height="${h}" fill="${feld}"/><path fill="${ton}" transform="translate(${(b * rand - s.l * k).toFixed(1)} ${(unten - s.u * k).toFixed(1)}) scale(${k.toFixed(3)})" d="${s.d}"/></svg>`;
+// Das Kürzel läuft rechts und unten leicht über den Rand. Der Bogen des P bleibt dabei geschlossen, damit es lesbar ist.
+// anschnitt: Streifen, den die Druckerei an jeder Seite wegschneidet, in Einheiten von b und h.
+export function flaeche(b, h, { feld = farben.steinrot, ton = '#96182A', links = 0.12, anschnitt = 0 } = {}) {
+  const s = sp(), rechts = b - anschnitt, unten = h - anschnitt;
+  const k = (rechts - b * links) / (0.96 * (s.r - s.l));
+  const y = unten + (s.u - s.o) * k * 0.1 - s.u * k;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${b} ${h}" width="${b}" height="${h}"><rect width="${b}" height="${h}" fill="${feld}"/><path fill="${ton}" transform="translate(${(b * links - s.l * k).toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})" d="${s.d}"/></svg>`;
 }
