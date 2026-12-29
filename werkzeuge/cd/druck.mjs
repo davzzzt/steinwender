@@ -57,8 +57,8 @@ const kartenStil = `
 const vorne = (p) => `<div class="karte"><img class="kurz" src="${uri(kuerzel())}">
 <div class="wer"><b>${esc(voll(p))}</b><span>${esc(p.funktion)}</span></div>
 <div class="wie"><div>${p.telefon}<br>${p.email}<br>${web}</div><div><b>${esc(firma.name).replace(' &amp;', '<br>&amp;')}</b><br>${firma.buero.strasse}<br>${firma.buero.plz} ${firma.buero.ort}</div></div></div>`;
-// Rückseite: Steinrot mit großem Kürzel und Logo
-const hinten = `<div class="karte rueck" style="background:${farben.steinrot}"><img src="${uri(flaeche(910, 610, { anschnitt: 30 }))}"><img class="name" style="inset:9mm auto auto 9mm;width:44mm;height:auto" src="${uri(logo({ feld: farben.weiss, innen: farben.steinrot, partner: farben.weiss }))}"></div>`;
+// Rückseite: Steinrot, Kürzel über die ganze Breite, Logo in der Mitte
+const hinten = `<div class="karte rueck" style="background:${farben.steinrot}"><img src="${uri(flaeche(910, 610, { anschnitt: 30, mittig: true }))}"><img class="name" style="inset:0;margin:auto;width:52mm;height:auto" src="${uri(logo({ feld: farben.weiss, innen: farben.steinrot, partner: farben.weiss }))}"></div>`;
 const inMm = (v) => (v * 72) / 25.4;
 async function visitenkarten(seite) {
   const o = ordner('visitenkarten');
@@ -135,7 +135,7 @@ ${s('Gestaltungselemente', `<p>Flächige Illustrationen ohne Konturen, viel Wei�
 ${s('Word-Vorlagen', `<p>Vier Vorlagen mit denselben Formatvorlagen. Graue Felder anklicken und überschreiben. Der Titel erscheint automatisch in der Kopfzeile.</p>
 <div class="g" style="grid-template-columns:repeat(4,1fr)">${[['Brief', 'Briefpapier und Korrespondenz, passend für Fensterkuverts'], ['Angebot', 'Mit Kostentabelle und Auftragsbestätigung'], ['Technischer-Bericht', 'Titelseite mit Profilschnitt, Verzeichnis, Tabellen, Abbildungen'], ['Gutachten', 'Titelseite in Steinrot, Aufbau mit Befund und Gutachten']].map(([n, t]) => `<div><img class="v" src="${vorschau(n)}"><h3 style="margin-top:2mm">${n.replace('-', ' ')}</h3><p class="klein">${t}</p></div>`).join('')}</div>`)}
 ${s('Präsentation, Visitenkarte, E-Mail', `<div class="g" style="grid-template-columns:repeat(4,1fr);margin-top:4mm;gap:5mm">${[1, 2, 5, 6].map((n) => `<img class="v" src="${vorschau(`Folie-${n}`)}">`).join('')}</div><p class="klein" style="margin-top:2mm;max-width:none"><b>PowerPoint.</b> Acht Layouts: Titelfolie, Kapitel, Titel und Text, Text und Bild, Vergleich, Diagramm und Kommentar, Nur Titel, Abschluss.</p>
-<div style="display:grid;grid-template-columns:85mm 85mm 1fr;gap:9mm;margin-top:7mm;align-items:start">${kartenBeispiel.map((k, i) => `<div><div style="width:85mm;height:55mm;overflow:hidden;outline:.25mm solid #B9C0C0"><div style="margin:-3mm">${k}</div></div><p class="klein" style="margin-top:2mm">${i ? 'Rückseite: Steinrot mit großem Kürzel, für alle gleich.' : '<b>Visitenkarte.</b> 85 × 55 mm, Abbildung in Originalgröße.'}</p></div>`).join('')}<div style="zoom:.78">${signaturHtml(team[2], uri(kuerzel()))}<p class="klein" style="margin-top:4mm;font-size:12pt;line-height:16pt"><b>E-Mail-Signatur.</b> Mit Firmenbuchnummer, Sitz und UID.</p></div></div>`)}`;
+<div style="display:grid;grid-template-columns:85mm 85mm 1fr;gap:9mm;margin-top:7mm;align-items:start">${kartenBeispiel.map((k, i) => `<div><div style="width:85mm;height:55mm;overflow:hidden;outline:.25mm solid #B9C0C0"><div style="margin:-3mm">${k}</div></div><p class="klein" style="margin-top:2mm">${i ? 'Rückseite: Kürzel über die ganze Breite, Logo in der Mitte, für alle gleich.' : '<b>Visitenkarte.</b> 85 × 55 mm, Abbildung in Originalgröße.'}</p></div>`).join('')}<div style="zoom:.78">${signaturHtml(team[2], uri(kuerzel()))}<p class="klein" style="margin-top:4mm;font-size:12pt;line-height:16pt"><b>E-Mail-Signatur.</b> Mit Firmenbuchnummer, Sitz und UID.</p></div></div>`)}`;
 }
 async function leitfaden(seite) {
   await seite.setContent(await leitfadenHtml());
