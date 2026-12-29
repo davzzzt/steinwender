@@ -2,28 +2,25 @@
 
 Projekte, Team, Leistungen und Seitentexte lassen sich im Browser bearbeiten, ohne Programmierkenntnisse. Die Oberfläche liegt unter `/admin/`.
 
+Links steht das Formular, rechts läuft die echte Seite mit und zeigt jede Eingabe sofort. Ein Klick auf einen Text in der Vorschau springt zum passenden Feld. Über die Symbole neben „Vorschau“ lässt sich die Seite auch in Handy- und Tabletbreite oder bildschirmfüllend ansehen.
+
 ## Demo ansehen
 
-Auf der Vorschau bei GitHub Pages öffnet `/admin/` eine Demo mit den aktuellen Inhalten. Ein Konto ist nicht nötig. Änderungen bleiben nur im eigenen Browserfenster, die Website ändert sich nicht. Ein neues Fenster beginnt wieder mit dem Stand der Website.
+Auf der Vorschau bei GitHub Pages öffnet `/admin/` eine Demo mit einer Kopie der Inhalte. „Demo starten“ genügt, ein Konto ist nicht nötig. Änderungen bleiben im eigenen Browser, die Website ändert sich nicht. Neu beginnen: Konto-Symbol, Einstellungen, Datenverwaltung, „Alle Daten löschen“.
 
-## Lokal ausprobieren
+## Lokal bearbeiten
 
-In zwei Terminals:
-
-```sh
-npm run cms    # Schreibzugriff auf die lokalen Dateien
-npm run dev    # Website
-```
-
-Danach http://localhost:4321/admin/ öffnen und auf „Login“ klicken. Ein Konto ist lokal nicht nötig. Gespeichert wird direkt in `src/inhalte/`.
+`npm run dev` starten, in Chrome oder Edge http://localhost:4321/admin/ öffnen, „Mit lokalem Repository arbeiten“ wählen und den Projektordner freigeben. Ein Konto ist nicht nötig. Gespeichert wird direkt in `src/inhalte/`.
 
 ## Häufige Aufgaben
 
-**Referenzprojekt anlegen:** Referenzprojekte, „Neu“, Felder ausfüllen, veröffentlichen. Das Projekt erscheint automatisch in der Liste, bei seinen Fachbereichen und im Filter. „Auf der Startseite zeigen“ holt es zusätzlich nach vorne. Ohne Foto zeichnet die Website eine Kartengrafik.
+**Referenzprojekt anlegen:** Referenzprojekte, „Neu“, Felder ausfüllen, speichern. Das Projekt erscheint automatisch in der Liste, bei seinen Fachbereichen und im Filter. „Auf der Startseite zeigen“ holt es zusätzlich nach vorne. Ohne Foto zeichnet die Website eine Kartengrafik. Die Vorschau zeigt bis zur Veröffentlichung die Grafik eines anderen Projekts.
 
-**Person anlegen oder entfernen:** Team, „Neu“ oder Eintrag löschen. Die Zahl unter „Reihenfolge“ bestimmt die Position. Ohne Foto erscheint ein Platzhalterporträt. Vor dem Löschen prüfen, ob die Person bei einem Fachbereich als Ansprechperson eingetragen ist, und dort jemand anderen auswählen.
+**Reihenfolge ändern:** In der Liste „Anordnen“ wählen und die Einträge mit den Pfeilen verschieben, dann „Fertig“.
 
-**Fotos:** Porträts quadratisch oder im Hochformat, mindestens 800 Pixel breit. Projektfotos im Querformat, mindestens 1600 Pixel breit. Die Website verkleinert sie selbst.
+**Person anlegen oder entfernen:** Team, „Neu“ oder Eintrag löschen. Ohne Foto erscheint ein Platzhalterporträt. Vor dem Löschen prüfen, ob die Person bei einem Fachbereich als Ansprechperson eingetragen ist, und dort jemand anderen auswählen.
+
+**Fotos:** Ins Bildfeld ziehen. Porträts im Hochformat 5:6, mindestens 1000 Pixel breit. Projektfotos im Querformat, mindestens 1600 Pixel breit. Die Website verkleinert sie selbst.
 
 **Adresse, Telefon, Bürozeiten:** Seiten, Firmendaten. Die Angaben gelten für die ganze Website. Für Vorlagen, Visitenkarten und Signaturen danach `npm run cd` ausführen.
 
@@ -32,11 +29,19 @@ Danach http://localhost:4321/admin/ öffnen und auf „Login“ klicken. Ein Kon
 Das Redaktionssystem speichert jede Änderung im GitHub-Repository. Danach muss die Website neu gebaut werden. Zwei Wege sind üblich:
 
 1. **Hosting bei Netlify:** Repository verbinden, Build-Befehl `npm run build`, Ordner `dist`. Netlify baut nach jeder Änderung neu und übernimmt die GitHub-Anmeldung.
-2. **Eigener Webspace:** Eine GitHub Action baut die Website und lädt `dist/` hoch. Für die Anmeldung braucht es zusätzlich einen kleinen OAuth-Dienst, dessen Adresse als `base_url` in `public/admin/config.yml` steht.
+2. **Eigener Webspace:** Eine GitHub Action baut die Website und lädt `dist/` hoch. Für die Anmeldung braucht es zusätzlich einen kleinen OAuth-Dienst, dessen Adresse als `base_url` in `src/redaktion/config.yml` steht. Die Live-Vorschau braucht vom Webserver den Header `Access-Control-Allow-Origin: *`, bei Netlify erledigt das `public/_headers`.
 
 In beiden Fällen braucht jede Person in der Redaktion ein GitHub-Konto mit Schreibrecht auf dieses Repository. Wenn das nicht gewünscht ist, lässt sich die Website auch an ein anderes Redaktionssystem anschließen, die Inhalte liegen in einfachen Textdateien.
 
-Die Zeile `local_backend: true` in `config.yml` wirkt nur auf `localhost` und kann bleiben.
+## Technik
+
+Das Redaktionssystem ist [Sveltia CMS](https://sveltiacms.app/), der Nachfolger von Netlify CMS und Decap CMS. Es wird mit der Website gebaut. Schriften, Symbole und Programm kommen vom eigenen Server, Verbindungen gibt es nur zu GitHub.
+
+| Datei | Inhalt |
+|---|---|
+| `src/redaktion/config.yml` | Felder, Farben, Anmeldung |
+| `src/redaktion/listen.ts` | Aussehen der Einträge in den Listen |
+| `src/lib/vorschau.ts` | Live-Vorschau. Neue Felder in den Vorlagen mit `data-cms="feldname"` markieren. |
 
 ## Fehler beim Bauen
 

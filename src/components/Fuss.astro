@@ -6,19 +6,19 @@ const firma = await ladeFirma();
 const l = await leistungen();
 ---
 
-<footer class="fuss">
+<footer class="fuss" data-cms-von="seiten/firma">
   <div class="innen">
     <div class="spalten">
       <div class="wir">
         <a class="marke" href="/" aria-label="Steinwender & Partner, Startseite" set:html={logo({ partner: farben.weiss })} />
-        <address>{firma.buero.strasse}<br />{firma.buero.plz}&nbsp;{firma.buero.ort}<br /><a href={tel(firma.telefon)}>{firma.telefon}</a><br /><a href={`mailto:${firma.email}`}>{firma.email}</a></address>
+        <address><span data-cms="buero.strasse">{firma.buero.strasse}</span><br /><span data-cms="buero.plz">{firma.buero.plz}</span>&nbsp;<span data-cms="buero.ort">{firma.buero.ort}</span><br /><a href={tel(firma.telefon)} data-cms="telefon" data-cms-art="tel">{firma.telefon}</a><br /><a href={`mailto:${firma.email}`} data-cms="email" data-cms-art="mail">{firma.email}</a></address>
       </div>
       <nav aria-label="Leistungen"><ul>{l.map((e) => <li><a href={`/leistungen/${e.id}/`}>{trennen(e.data.titel)}</a></li>)}</ul></nav>
       <nav aria-label="Weitere Seiten">
         <ul><li><a href="/referenzen/">Referenzen</a></li><li><a href="/team/">Team</a></li><li><a href="/unternehmen/">Unternehmen</a></li><li><a href="/kontakt/">Kontakt</a></li></ul>
       </nav>
     </div>
-    <p class="recht"><span>© {new Date().getFullYear()} {firma.name}</span><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></p>
+    <p class="recht"><span>© {new Date().getFullYear()} <span data-cms="name">{firma.name}</span></span><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></p>
   </div>
 </footer>
 

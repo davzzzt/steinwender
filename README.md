@@ -24,7 +24,7 @@ npm run cd         # alle Dateien in corporate-design/ neu erzeugen
 |---|---|
 | `src/inhalte/` | alle Texte, Projekte, Personen und Firmendaten |
 | `src/pages/`, `src/components/` | Seiten und Bausteine der Website |
-| `public/admin/` | Redaktionssystem (Decap CMS) |
+| `src/redaktion/` | Redaktionssystem (Sveltia CMS), erreichbar unter `/admin/` |
 | `marke/` | Farben, Logo und Kürzel, Profilschnitt, Karten, Platzhalterporträts |
 | `corporate-design/` | fertige Vorlagen, Logos, Visitenkarten, Signaturen, Leitfaden |
 | `werkzeuge/` | Erzeugung des Corporate Designs und Prüfung der Website |

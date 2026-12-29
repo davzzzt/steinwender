@@ -7,18 +7,18 @@ import { profil } from '../../marke/profil.mjs';
 const u = (await getEntry('unternehmen', 'unternehmen'))!.data;
 ---
 
-<Basis titel="Unternehmen" beschreibung={u.beschreibung} pfad={[{ name: 'Unternehmen', url: '/unternehmen/' }]}>
+<Basis titel="Unternehmen" beschreibung={u.beschreibung} pfad={[{ name: 'Unternehmen', url: '/unternehmen/' }]} von="seiten/unternehmen">
   <header>
-    <div class="innen kopfteil"><h1>{u.titel}</h1><p class="vorspann">{u.einleitung}</p></div>
+    <div class="innen kopfteil"><h1 data-cms="titel">{u.titel}</h1><p class="vorspann" data-cms="einleitung">{u.einleitung}</p></div>
     <div class="innen"><div class="ausschnitt" set:html={profil({ id: 'un', bohrungen: false })} /></div>
   </header>
   <section class="band">
-    <div class="innen"><h2>Darauf können Sie sich verlassen</h2><ul>{u.grundsaetze.map((g) => <li><h3>{g.titel}</h3><p>{g.text}</p></li>)}</ul></div>
+    <div class="innen"><h2>Darauf können Sie sich verlassen</h2><ul data-cms-liste="grundsaetze">{u.grundsaetze.map((g) => <li><h3 data-cms="titel">{g.titel}</h3><p data-cms="text">{g.text}</p></li>)}</ul></div>
   </section>
   <section class="band kalk">
     <div class="innen geschichte">
-      <div><h2>{u.geschichteTitel}</h2><p class="vorspann">Unten liegt die Gründung, oben die Gegenwart. So liest man auch ein Bohrprofil.</p>{u.geschichteHinweis && <p class="leise">{u.geschichteHinweis}</p>}</div>
-      <Bohrprofil schichten={u.geschichte.map((g) => ({ titel: g.jahr, text: g.text, signatur: g.signatur }))} />
+      <div><h2 data-cms="geschichteTitel">{u.geschichteTitel}</h2><p class="vorspann">Unten liegt die Gründung, oben die Gegenwart. So liest man auch ein Bohrprofil.</p><p class="leise" hidden={!u.geschichteHinweis} data-cms="geschichteHinweis" data-cms-wenn="geschichteHinweis">{u.geschichteHinweis}</p></div>
+      <Bohrprofil schichten={u.geschichte.map((g) => ({ titel: g.jahr, text: g.text, signatur: g.signatur }))} feld="geschichte" titelfeld="jahr" />
     </div>
   </section>
   <Anfrage />

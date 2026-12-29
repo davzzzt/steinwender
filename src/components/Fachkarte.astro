@@ -5,9 +5,9 @@ interface Props { bereich: CollectionEntry<'leistungen'>; ebene?: 'h2' | 'h3' }
 const { bereich: { id, data }, ebene: H = 'h3' } = Astro.props;
 ---
 
-<li class="karte auf">
+<li class="karte auf" data-cms-von={`leistungen/${id}`}>
   <div class="bild"><img src={`/grafik/zone/${id}.svg`} alt="" width="493" height="370" loading="lazy" /></div>
-  <div class="text"><H><a href={`/leistungen/${id}/`}>{trennen(data.titel)}</a></H><p>{data.kurz}</p></div>
+  <div class="text"><H><a href={`/leistungen/${id}/`} data-cms="titel">{trennen(data.titel)}</a></H><p data-cms="kurz">{data.kurz}</p></div>
 </li>
 
 <style>

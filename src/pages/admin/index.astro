@@ -1,0 +1,29 @@
+---
+// Redaktionssystem (Sveltia CMS). Einstellungen: src/redaktion/config.yml, Anleitung: docs/redaktion.md
+import '@fontsource/hanken-grotesk/latin-400.css';
+import '@fontsource/hanken-grotesk/latin-500.css';
+import '@fontsource/hanken-grotesk/latin-600.css';
+import '@fontsource/hanken-grotesk/latin-700.css';
+import '../../redaktion/redaktion.css';
+import { demo } from '../../redaktion/demo';
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Redaktion | Steinwender & Partner</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="cms-config-url" type="text/yaml" href="/admin/config.yml" />
+    {demo && <link rel="cms-seed-url" href="/admin/demo/inhalte.json" />}
+  </head>
+  <body>
+    <script>
+      import CMS from '@sveltia/cms';
+      import '../../redaktion/listen';
+      CMS.init();
+    </script>
+  </body>
+</html>

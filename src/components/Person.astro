@@ -10,28 +10,28 @@ const { Content } = await render(person);
 const name = vollerName(data);
 ---
 
-<article class:list={['person', { leitung }]}>
-  <div class="bild">
+<article class:list={['person', { leitung }]} data-cms-von={`team/${id}`}>
+  <div class="bild" data-cms-bild="foto" data-cms-ersatz={`/grafik/portrait/${id}.svg`}>
     {data.foto
       ? <Image src={data.foto} alt={`Porträt ${data.name}`} widths={[320, 640]} sizes="(min-width: 900px) 300px, 50vw" />
       : <img src={`/grafik/portrait/${id}.svg`} alt="" width="800" height="960" loading="lazy" />}
   </div>
   <div class="text">
-    <H>{name}</H>
-    <p>{data.funktion}</p>
-    {data.email && <p class="weg"><a href={`mailto:${data.email}`}>{data.email.split('@')[0]}<wbr />@{data.email.split('@')[1]}</a></p>}
-    {data.telefon && <p class="weg"><a href={tel(data.telefon)}>{data.telefon}</a></p>}
+    <H data-cms="name" data-cms-art="person">{name}</H>
+    <p data-cms="funktion">{data.funktion}</p>
+    <p class="weg" hidden={!data.email} data-cms-wenn="email"><a href={`mailto:${data.email}`} data-cms="email" data-cms-art="mail">{data.email?.split('@')[0]}<wbr />@{data.email?.split('@')[1]}</a></p>
+    <p class="weg" hidden={!data.telefon} data-cms-wenn="telefon"><a href={tel(data.telefon ?? '')} data-cms="telefon" data-cms-art="tel">{data.telefon}</a></p>
     {profil && <button class="mehr" data-dialog={`p-${id}`}>Zur Person<span class="nur-vorlesen">: {data.name}</span></button>}
   </div>
   {profil && (
     <dialog id={`p-${id}`} aria-label={name} closedby="any">
       <div class="inhalt">
-        {data.foto ? <Image src={data.foto} alt="" width={480} /> : <img src={`/grafik/portrait/${id}.svg`} alt="" width="800" height="960" loading="lazy" />}
+        {data.foto ? <Image src={data.foto} alt="" width={480} data-cms-bild="foto" data-cms-ersatz={`/grafik/portrait/${id}.svg`} /> : <img src={`/grafik/portrait/${id}.svg`} alt="" width="800" height="960" loading="lazy" data-cms-bild="foto" data-cms-ersatz={`/grafik/portrait/${id}.svg`} />}
         <div class="detail">
-          <h2>{name}</h2>
-          <p class="leise">{data.funktion}</p>
-          <div class="prosa"><Content /></div>
-          {data.schwerpunkte.length > 0 && <><h3>Schwerpunkte</h3><ul>{data.schwerpunkte.map((s) => <li>{s}</li>)}</ul></>}
+          <h2 data-cms="name" data-cms-art="person">{name}</h2>
+          <p class="leise" data-cms="funktion">{data.funktion}</p>
+          <div class="prosa" data-cms="body" data-cms-art="markdown"><Content /></div>
+          <div class="schwerpunkte" hidden={!data.schwerpunkte.length} data-cms-wenn="schwerpunkte"><h3>Schwerpunkte</h3><ul data-cms-liste="schwerpunkte">{(data.schwerpunkte.length ? data.schwerpunkte : ['']).map((s) => <li data-cms="">{s}</li>)}</ul></div>
           {data.bereich && <p><a href={`/leistungen/${data.bereich}/`}>Fachbereich {bereiche[data.bereich].kurz}</a></p>}
           <form method="dialog"><button class="knopf hohl">Schließen</button></form>
         </div>
@@ -62,6 +62,7 @@ const name = vollerName(data);
   .detail { display: grid; gap: .8rem; align-content: start; padding: clamp(1.5rem, 4vw, 3rem); }
   .detail h2 { font-size: 2.1rem; }
   .detail h3 { font-size: 1.125rem; margin-top: .75rem; }
+  .schwerpunkte { display: grid; gap: .8rem; }
   .detail ul { display: flex; flex-wrap: wrap; gap: .4rem; }
   .detail li { padding: .35rem .9rem; background: var(--kalk); border-radius: 1.2rem; font-size: 1rem; }
   form { margin-top: .75rem; }

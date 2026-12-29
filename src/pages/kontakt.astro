@@ -9,17 +9,17 @@ const zeilen = await Promise.all((await leistungen()).map(async (l) => ({ l, p: 
 const karte = `https://www.openstreetmap.org/search?query=${encodeURIComponent('Stutterheimstraße 16, 1150 Wien')}`;
 ---
 
-<Basis titel="Kontakt" beschreibung="Steinwender & Partner in 1150 Wien: Telefon, E-Mail, Adresse und die direkte Ansprechperson für jeden Fachbereich." pfad={[{ name: 'Kontakt', url: '/kontakt/' }]}>
+<Basis titel="Kontakt" beschreibung="Steinwender & Partner in 1150 Wien: Telefon, E-Mail, Adresse und die direkte Ansprechperson für jeden Fachbereich." pfad={[{ name: 'Kontakt', url: '/kontakt/' }]} von="seiten/firma">
   <header>
     <div class="innen">
       <div class="direkt">
         <h1>Kontakt</h1>
-        <p class="gross"><a href={tel(f.telefon)}>{f.telefon}</a></p>
-        <p class="gross"><a href={`mailto:${f.email}`}>{f.email}</a></p>
-        <p>{f.zeiten}</p>
+        <p class="gross"><a href={tel(f.telefon)} data-cms="telefon" data-cms-art="tel">{f.telefon}</a></p>
+        <p class="gross"><a href={`mailto:${f.email}`} data-cms="email" data-cms-art="mail">{f.email}</a></p>
+        <p data-cms="zeiten">{f.zeiten}</p>
       </div>
-      <div class="orte"><address><h2>Büro</h2>{f.buero.strasse}<br />{f.buero.plz} {f.buero.ort}<br /><a href={karte} rel="noopener">Auf der Karte zeigen</a></address>
-      <address><h2>Firmensitz</h2>{f.sitz.strasse}<br />{f.sitz.plz} {f.sitz.ort}</address></div>
+      <div class="orte"><address><h2>Büro</h2><span data-cms="buero.strasse">{f.buero.strasse}</span><br /><span data-cms="buero.plz">{f.buero.plz}</span> <span data-cms="buero.ort">{f.buero.ort}</span><br /><a href={karte} rel="noopener">Auf der Karte zeigen</a></address>
+      <address><h2>Firmensitz</h2><span data-cms="sitz.strasse">{f.sitz.strasse}</span><br /><span data-cms="sitz.plz">{f.sitz.plz}</span> <span data-cms="sitz.ort">{f.sitz.ort}</span></address></div>
     </div>
   </header>
   <section class="band">

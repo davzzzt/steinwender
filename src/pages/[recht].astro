@@ -10,14 +10,14 @@ const { Content } = await render(e);
 const f = await ladeFirma();
 ---
 
-<Basis titel={e.data.titel} beschreibung={e.data.beschreibung} index={false}>
+<Basis titel={e.data.titel} beschreibung={e.data.beschreibung} index={false} von={`seiten/${e.id}`}>
   <div class="innen">
-    <h1>{e.data.titel}</h1>
+    <h1 data-cms="titel">{e.data.titel}</h1>
     <address>
       <strong>{f.name}</strong><br />{f.zusatz}<br />Büro: {f.buero.strasse}, {f.buero.plz} {f.buero.ort}<br />Firmensitz: {f.sitz.strasse}, {f.sitz.plz} {f.sitz.ort}<br />
       {f.telefon}, <a href={`mailto:${f.email}`}>{f.email}</a><br />{f.firmenbuch}, {f.gericht}<br />UID {f.uid}
     </address>
-    <div class="prosa"><Content /></div>
+    <div class="prosa" data-cms="body" data-cms-art="markdown"><Content /></div>
   </div>
 </Basis>
 

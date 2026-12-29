@@ -1,4 +1,5 @@
-# Redaktionssystem (Decap CMS). Anleitung: docs/redaktion.md
+# Redaktionssystem (Sveltia CMS). Anleitung: docs/redaktion.md
+# Adresse der Website und Unterordner ergänzt src/pages/admin/config.yml.ts beim Bauen.
 backend:
   name: github
   repo: davzzzt/steinwendner
@@ -10,29 +11,39 @@ backend:
     uploadMedia: 'Bild „{{path}}“ hochgeladen'
     deleteMedia: 'Bild „{{path}}“ gelöscht'
 
-# Nur auf dem eigenen Rechner aktiv: npm run cms und npm run dev
-local_backend: true
-
 locale: de
-site_url: https://www.steinwender-partner.com
-logo_url: /logo.svg
+app_title: Redaktion Steinwender & Partner
+logo: { src: /favicon.svg }
+theme:
+  colors:
+    accent: { light: '#85111F', dark: '#E8707E' }
+    neutral: '#5B6668'
+  fonts: { body: "'Hanken Grotesk', sans-serif" }
+  border_radius: 10
+# Rechts neben dem Formular läuft die echte Seite mit, siehe src/lib/vorschau.ts
+editor: { live_preview: true, assistant: false }
+output: { omit_empty_optional_fields: true } # Ein leeres Bildfeld würde den Build abbrechen
 media_folder: src/bilder
-public_folder: ../../bilder
+public_folder: /src/bilder
 slug: { encoding: ascii, clean_accents: true, sanitize_replacement: '-' }
 
 collections:
   - name: projekte
     label: Referenzprojekte
+    icon: map
+    description: Erscheinen unter Referenzen, beim jeweiligen Fachbereich und auf der Startseite.
+    preview_path: /referenzen/{{slug}}/
+    thumbnail: false # Bilder zeigt src/redaktion/listen.ts
     label_singular: Referenzprojekt
     folder: src/inhalte/projekte
     create: true
     slug: '{{titel}}'
     identifier_field: titel
     summary: '{{titel}} ({{ort}}, {{zeitraum}})'
-    sortable_fields: [reihenfolge, titel]
+    reorder: { key: reihenfolge }
+    sortable_fields: [titel]
     media_folder: /src/bilder/projekte
     public_folder: ../../bilder/projekte
-    editor: { preview: false }
     view_filters:
       - { label: Auf der Startseite, field: startseite, pattern: true }
     fields:
@@ -64,26 +75,30 @@ collections:
         required: false
         max: 4
         summary: '{{fields.bezeichnung}}: {{fields.wert}}'
+        collapsed: true
         fields:
           - { name: bezeichnung, label: Bezeichnung, widget: string }
           - { name: wert, label: Wert, widget: string }
-      - { name: leistungen, label: Unsere Leistungen, label_singular: Leistung, widget: list, required: false, field: { name: leistung, label: Leistung, widget: string } }
+      - { name: leistungen, label: Unsere Leistungen, label_singular: Leistung, widget: list, required: false }
       - { name: startseite, label: Auf der Startseite zeigen, widget: boolean, default: false, required: false, hint: 'Diese Projekte stehen auf der Startseite vorne. Gezeigt werden insgesamt sechs.' }
-      - { name: reihenfolge, label: Reihenfolge, widget: number, value_type: int, default: 100, hint: Kleine Zahlen stehen vorne. }
       - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, heading-two, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
 
   - name: team
     label: Team
+    icon: groups
+    description: Geschäftsführung, Mitarbeiterinnen und Mitarbeiter.
+    preview_path: /team/
+    thumbnail: false # Bilder zeigt src/redaktion/listen.ts
     label_singular: Person
     folder: src/inhalte/team
     create: true
     slug: '{{name}}'
     identifier_field: name
     summary: '{{name}}, {{funktion}}'
-    sortable_fields: [reihenfolge, name]
+    reorder: { key: reihenfolge }
+    sortable_fields: [name]
     media_folder: /src/bilder/team
     public_folder: ../../bilder/team
-    editor: { preview: false }
     fields:
       - { name: name, label: Vor- und Nachname, widget: string }
       - { name: titelVor, label: Titel vor dem Namen, widget: string, required: false, default: '', hint: 'zum Beispiel Dipl.-Ing.' }
@@ -112,36 +127,40 @@ collections:
       - { name: foto, label: Porträtfoto, widget: image, required: false, choose_url: false, hint: 'Hochformat 5:6, mindestens 1000 Pixel breit.' }
       - { name: telefon, label: Telefon, widget: string, required: false }
       - { name: email, label: E-Mail, widget: string, required: false }
-      - { name: schwerpunkte, label: Schwerpunkte, label_singular: Schwerpunkt, widget: list, required: false, field: { name: schwerpunkt, label: Schwerpunkt, widget: string } }
-      - { name: reihenfolge, label: Reihenfolge, widget: number, value_type: int, default: 100, hint: Kleine Zahlen stehen vorne. }
-      - { name: platzhalter, widget: hidden, required: false }
+      - { name: schwerpunkte, label: Schwerpunkte, label_singular: Schwerpunkt, widget: list, required: false }
+      - { name: platzhalter, widget: hidden }
       - { name: body, label: Kurzprofil, widget: markdown, buttons: [bold, italic, link], editor_components: [], modes: [rich_text] }
 
   - name: leistungen
     label: Leistungen
     label_singular: Fachbereich
+    icon: layers
+    description: Die sechs Fachbereiche mit Texten und Ansprechperson.
+    preview_path: /leistungen/{{slug}}/
+    thumbnail: false # Bilder zeigt src/redaktion/listen.ts
     folder: src/inhalte/leistungen
     create: false
     delete: false
     identifier_field: titel
-    sortable_fields: [reihenfolge]
-    editor: { preview: false }
+    reorder: { key: reihenfolge }
     fields:
       - { name: titel, label: Titel, widget: string }
       - { name: kurz, label: Kurzbeschreibung, widget: string, hint: Erscheint auf der Startseite. }
       - { name: einleitung, label: Einleitung, widget: text }
       - { name: ansprechperson, label: Ansprechperson, widget: relation, collection: team, value_field: '{{slug}}', search_fields: [name], display_fields: [name], required: false }
-      - { name: leistungen, label: Leistungen, label_singular: Leistung, widget: list, min: 1, field: { name: leistung, label: Leistung, widget: string } }
-      - { name: reihenfolge, widget: hidden }
+      - { name: leistungen, label: Leistungen, label_singular: Leistung, widget: list, min: 1 }
       - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, heading-two, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
 
   - name: seiten
     label: Seiten
-    editor: { preview: false }
+    icon: web
+    description: Startseite, Unternehmen, Firmendaten und Rechtliches.
     files:
       - name: startseite
         label: Startseite
         file: src/inhalte/startseite.json
+        icon: home
+        preview_path: /
         fields:
           - { name: titel, label: Titel, widget: string }
           - { name: einleitung, label: Einleitung, widget: text }
@@ -152,6 +171,7 @@ collections:
             label_singular: Schritt
             widget: list
             summary: '{{fields.titel}}'
+            collapsed: true
             fields:
               - { name: titel, label: Titel, widget: string }
               - { name: text, label: Text, widget: text }
@@ -163,10 +183,12 @@ collections:
       - name: unternehmen
         label: Unternehmen
         file: src/inhalte/unternehmen.json
+        icon: apartment
+        preview_path: /unternehmen/
         fields:
           - { name: titel, label: Titel, widget: string }
           - { name: einleitung, label: Einleitung, widget: text }
-          - { name: grundsaetze, label: Grundsätze, label_singular: Grundsatz, widget: list, summary: '{{fields.titel}}', fields: [{ name: titel, label: Titel, widget: string }, { name: text, label: Text, widget: text }] }
+          - { name: grundsaetze, label: Grundsätze, label_singular: Grundsatz, widget: list, collapsed: true, summary: '{{fields.titel}}', fields: [{ name: titel, label: Titel, widget: string }, { name: text, label: Text, widget: text }] }
           - { name: geschichteTitel, label: 'Geschichte: Titel', widget: string }
           - { name: geschichteHinweis, label: 'Geschichte: Hinweis', widget: string, required: false }
           - name: geschichte
@@ -174,6 +196,7 @@ collections:
             label_singular: Ereignis
             widget: list
             summary: '{{fields.jahr}}'
+            collapsed: true
             hint: Das jüngste Ereignis steht oben.
             fields:
               - { name: jahr, label: Jahr, widget: string }
@@ -183,6 +206,8 @@ collections:
       - name: firma
         label: Firmendaten
         file: src/inhalte/firma.json
+        icon: badge
+        preview_path: /kontakt/
         fields:
           - { name: entwurf, label: Entwurf, widget: boolean, required: false, hint: 'Solange aktiv: Hinweis auf jeder Seite und keine Aufnahme bei Google. Erst beim Livegang ausschalten.' }
           - { name: name, label: Firmenwortlaut, widget: string }
@@ -200,6 +225,8 @@ collections:
       - name: impressum
         label: Impressum
         file: src/inhalte/rechtliches/impressum.md
+        icon: gavel
+        preview_path: /impressum/
         fields: &recht
           - { name: titel, label: Titel, widget: string }
           - { name: beschreibung, label: Beschreibung, widget: string }
@@ -207,4 +234,6 @@ collections:
       - name: datenschutz
         label: Datenschutz
         file: src/inhalte/rechtliches/datenschutz.md
+        icon: shield
+        preview_path: /datenschutz/
         fields: *recht

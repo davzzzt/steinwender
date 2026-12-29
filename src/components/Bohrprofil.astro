@@ -1,15 +1,15 @@
 ---
+import { schichtfarbe } from '../lib/text';
 // Ablauf oder Geschichte als Bohrprofil: jede Schicht ist ein Schritt.
-interface Props { schichten: { titel: string; text: string; signatur: string }[]; ebene?: 'h3' }
-const { schichten } = Astro.props;
-const farbe: Record<string, string> = { schotter: '#F3E6C4', ton: '#C9D1B4', sand: '#93BEDD', kalkstein: '#CFD8D8', fels: 'var(--steinrot)' };
+interface Props { schichten: { titel: string; text: string; signatur: string }[]; feld: string; titelfeld?: string }
+const { schichten, feld, titelfeld = 'titel' } = Astro.props;
 ---
 
-<ol class="kern">
+<ol class="kern" data-cms-liste={feld}>
   {schichten.map((s) => (
     <li class="auf">
-      <span class="schicht" style={`background:${farbe[s.signatur]}`}></span>
-      <div><h3>{s.titel}</h3><p>{s.text}</p></div>
+      <span class="schicht" style={`background:${schichtfarbe[s.signatur]}`} data-cms="signatur" data-cms-art="schicht"></span>
+      <div><h3 data-cms={titelfeld}>{s.titel}</h3><p data-cms="text">{s.text}</p></div>
     </li>
   ))}
 </ol>

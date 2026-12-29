@@ -4,6 +4,7 @@
 @import '@fontsource/hanken-grotesk/latin-700.css';
 
 @view-transition { navigation: auto; }
+[hidden] { display: none !important; }
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { --r: 1.5rem; --kopf: 4.5rem; --weich: cubic-bezier(.2, .7, .2, 1); scroll-behavior: smooth; scroll-padding-top: calc(var(--kopf) + 1rem); -webkit-text-size-adjust: 100%; }
 html:has(#navigation[open]) { overflow: hidden; }

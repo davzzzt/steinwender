@@ -11,8 +11,9 @@ interface Props {
   bild?: string;
   pfad?: { name: string; url: string }[];
   index?: boolean;
+  von?: string; // Eintrag in der Redaktion, zum Beispiel projekte/uve-windpark
 }
-const { titel, beschreibung, bild = '/og/start.png', pfad = [], index = true } = Astro.props;
+const { titel, beschreibung, bild = '/og/start.png', pfad = [], index = true, von } = Astro.props;
 const firma = await ladeFirma();
 const url = new URL(Astro.url.pathname, Astro.site);
 const abs = (p: string) => new URL(import.meta.env.BASE_URL.replace(/\/$/, '') + p, Astro.site).href;
@@ -73,8 +74,12 @@ const variablen = Object.entries(farben).map(([k, v]) => `--${k}:${v}`).join(';'
     <a class="sprung" href="#inhalt">Zum Inhalt</a>
     {firma.entwurf && <aside class="entwurf" aria-label="Hinweis">Entwurf: Projekte, Personen, Telefonnummern und Jahreszahlen sind Musterinhalte.</aside>}
     <Kopf />
-    <main id="inhalt"><slot /></main>
+    <main id="inhalt" data-cms-von={von}><slot /></main>
     <Fuss />
+    <script>
+      // Nur im Vorschaufenster der Redaktion: Das CMS öffnet die Seite in einem abgeschotteten Rahmen ohne eigene Herkunft.
+      if (self.origin === 'null' && parent !== window) import('../lib/vorschau');
+    </script>
   </body>
 </html>
 

@@ -15,11 +15,11 @@ const p = (await projekte()).sort((a, b) => Number(b.data.startseite) - Number(a
 const leitung = (await team()).filter((e) => e.data.gruppe === 'geschaeftsfuehrung');
 ---
 
-<Basis beschreibung={s.beschreibung}>
+<Basis beschreibung={s.beschreibung} von="seiten/startseite">
   <section class="buehne">
     <div class="innen titel">
-      <h1>{trennen(s.titel)}</h1>
-      <p class="vorspann">{s.einleitung}</p>
+      <h1 data-cms="titel">{trennen(s.titel)}</h1>
+      <p class="vorspann" data-cms="einleitung">{s.einleitung}</p>
       <div class="knoepfe"><a class="knopf" href="/referenzen/">Referenzen ansehen</a><a class="knopf hohl" href="/kontakt/">Kontakt aufnehmen</a></div>
     </div>
     <div class="schnitt" set:html={profil({ klasse: 'profil', bohrungen: false })} />
@@ -34,14 +34,14 @@ const leitung = (await team()).filter((e) => e.data.gruppe === 'geschaeftsfuehru
 
   <section class="band kalk">
     <div class="innen vorgehen">
-      <div><h2>{s.vorgehenTitel}</h2><p class="vorspann">{s.vorgehenText}</p></div>
-      <Bohrprofil schichten={s.schritte} />
+      <div><h2 data-cms="vorgehenTitel">{s.vorgehenTitel}</h2><p class="vorspann" data-cms="vorgehenText">{s.vorgehenText}</p></div>
+      <Bohrprofil schichten={s.schritte} feld="schritte" />
     </div>
   </section>
 
   <section class="band projektband">
     <div class="innen zeile">
-      <h2 id="projekte">{s.referenzenTitel}</h2>
+      <h2 id="projekte" data-cms="referenzenTitel">{s.referenzenTitel}</h2>
       <div class="steuerung"><button data-schritt="-1" aria-label="Vorherige Projekte" hidden></button><button data-schritt="1" aria-label="Weitere Projekte" hidden></button><a class="textlink pfeil" href="/referenzen/">Alle Referenzen</a></div>
     </div>
     <div class="reihe" role="region" aria-labelledby="projekte" tabindex="0">{p.map((e) => <Projekt projekt={e} gross />)}</div>
@@ -49,7 +49,7 @@ const leitung = (await team()).filter((e) => e.data.gruppe === 'geschaeftsfuehru
 
   <section class="band">
     <div class="innen leute">
-      <div class="text"><h2>{s.teamTitel}</h2><p class="vorspann">{s.teamText}</p><a class="knopf" href="/team/">Team kennenlernen</a></div>
+      <div class="text"><h2 data-cms="teamTitel">{s.teamTitel}</h2><p class="vorspann" data-cms="teamText">{s.teamText}</p><a class="knopf" href="/team/">Team kennenlernen</a></div>
       {leitung.map((e) => <Person person={e} profil={false} />)}
     </div>
   </section>

@@ -17,21 +17,21 @@ const person = e.data.ansprechperson && (await getEntry(e.data.ansprechperson));
 const p = (await projekte()).filter((x) => x.data.bereiche.includes(id)).slice(0, 3);
 ---
 
-<Basis titel={e.data.titel} beschreibung={`${e.data.titel}: ${e.data.kurz} Ingenieurbüro Steinwender & Partner, Wien.`} pfad={[{ name: 'Leistungen', url: '/leistungen/' }, { name: e.data.titel, url: `/leistungen/${id}/` }]}>
+<Basis titel={e.data.titel} beschreibung={`${e.data.titel}: ${e.data.kurz} Ingenieurbüro Steinwender & Partner, Wien.`} pfad={[{ name: 'Leistungen', url: '/leistungen/' }, { name: e.data.titel, url: `/leistungen/${id}/` }]} von={`leistungen/${id}`}>
   <header class="innen">
     <div class="kopfteil">
       <p><a class="textlink zurueck" href="/leistungen/">Alle Leistungen</a></p>
-      <h1>{trennen(e.data.titel)}</h1>
-      <p class="vorspann">{e.data.einleitung}</p>
+      <h1 data-cms="titel">{trennen(e.data.titel)}</h1>
+      <p class="vorspann" data-cms="einleitung">{e.data.einleitung}</p>
     </div>
     <img src={`/grafik/zone/${id}.svg`} alt="" width="493" height="370" />
   </header>
   <div class="innen inhalt band">
     <div class="haupt">
-      <section><h2>Das übernehmen wir</h2><ul>{e.data.leistungen.map((x) => <li>{x}</li>)}</ul></section>
-      <div class="prosa"><Content /></div>
+      <section><h2>Das übernehmen wir</h2><ul data-cms-liste="leistungen">{e.data.leistungen.map((x) => <li data-cms="">{x}</li>)}</ul></section>
+      <div class="prosa" data-cms="body" data-cms-art="markdown"><Content /></div>
     </div>
-    {person && <aside><h2>Ihre Ansprechperson</h2><Person person={person} profil={false} /></aside>}
+    {person && <aside data-cms-person="ansprechperson"><h2>Ihre Ansprechperson</h2><Person person={person} profil={false} /></aside>}
   </div>
   {p.length > 0 && (
     <section class="band kalk">

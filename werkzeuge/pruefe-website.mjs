@@ -12,7 +12,7 @@ const ordner = (process.env.BASIS ?? '').replace(/\/$/, '');
 const fehler = [];
 const axeFunde = new Map(); // je Regel gesammelt, sonst wird die Ausgabe unlesbar
 const pruefe = (ok, text) => ok || fehler.push(text);
-const typ = { '.html': 'text/html', '.svg': 'image/svg+xml', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'text/xml', '.txt': 'text/plain', '.webp': 'image/webp', '.yml': 'text/yaml' };
+const typ = { '.html': 'text/html', '.svg': 'image/svg+xml', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'text/xml', '.txt': 'text/plain', '.webp': 'image/webp', '.yml': 'text/yaml', '.json': 'application/json', '.wasm': 'application/wasm' };
 const datei = (url) => {
   const pfad = decodeURIComponent(new URL(url, 'http://x').pathname);
   if (!pfad.startsWith(ordner + '/')) return null; // außerhalb der Website
@@ -22,8 +22,8 @@ const datei = (url) => {
 };
 const server = createServer((q, a) => {
   const p = datei(q.url);
-  a.writeHead(p ? 200 : 404, { 'Content-Type': typ[extname(p ?? '')] ?? 'application/octet-stream' });
-  a.end(p ? readFileSync(p) : '');
+  a.writeHead(p ? 200 : 404, { 'Content-Type': typ[extname(p ?? '')] ?? 'text/html', 'Access-Control-Allow-Origin': '*' });
+  a.end(readFileSync(p ?? join(dist, '404.html')));
 }).listen(0);
 const basis = `http://localhost:${server.address().port}`;
 
@@ -114,26 +114,48 @@ const aufgaben = [
     await p.waitForTimeout(300);
     pruefe((await p.locator('.reihe').evaluate((e) => e.scrollLeft)) > 200 && !(await zurueck.isDisabled()), 'Projektreihe bewegt sich nicht');
   }),
-  // Nur in der Vorschau: Redaktion als Demo ohne Anmeldung
-  ...(ordner ? [() => mitSeite({ ...desktop, name: 'Redaktion' }, async (p) => {
-    const liste = async (name) => { await p.getByRole('link', { name, exact: true }).click(); await p.locator('main a[href*="/entries/"]').first().waitFor(); };
+  // Redaktion: mit BASIS als Demo samt Live-Vorschau, sonst mit Anmeldung
+  () => mitSeite({ ...desktop, locale: 'de-AT', name: 'Redaktion' }, async (p) => {
+    // Erlaubt ist nur die Störungsabfrage bei GitHub auf der Anmeldeseite
+    p.on('request', (r) => { if (/^https?:/.test(r.url()) && !r.url().startsWith(basis) && !r.url().startsWith('https://www.githubstatus.com/')) fehler.push(`Redaktion lädt von fremder Adresse: ${r.url()}`); });
+    // Die Vorschau lädt Seiten von site_url, hier also vom Testserver
+    await p.route(/admin\/config\.yml/, async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace(/^site_url: https:\/\/[^/\s]+/m, `site_url: ${basis}`) }); });
     await p.goto(basis + ordner + '/admin/');
-    await liste('Team');
-    const personen = readdirSync(new URL('../src/inhalte/team', import.meta.url)).length;
-    pruefe((await p.locator('main a[href*="/entries/"]').count()) === Math.min(10, personen), 'Redaktion: Personen fehlen in der Liste');
-    await liste('Leistungen');
-    await p.locator('main a[href*="/entries/montangeologie"]').click();
-    await p.getByText('Stefan Probe').waitFor();
-    await p.getByText('Zurück zu allen').click();
-    await liste('Referenzprojekte');
-    await p.locator('main a[href*="/entries/renaturierung-musterbach"]').click();
-    await p.getByLabel('Titel', { exact: true }).fill('Testtitel');
-    await p.getByRole('button', { name: 'Veröffentlichen' }).click();
-    await p.getByRole('menuitem', { name: 'Jetzt veröffentlichen' }).click();
-    await p.getByText('Änderungen gespeichert').waitFor();
-    await p.getByText('Zurück zu allen').click();
-    await p.getByText('Testtitel').waitFor(); // Liste zeigt den neuen Stand
-  })] : []),
+    if (!ordner) return p.getByRole('button', { name: /GitHub/ }).first().waitFor();
+    await p.getByRole('button', { name: 'Demo starten' }).click();
+    await p.getByRole('button', { name: 'Loslegen' }).click();
+    const gehe = async (ziel) => {
+      // Über die Liste, damit nicht noch das vorige Formular ausgefüllt wird
+      await p.goto(`${basis}${ordner}/admin/#/collections/${ziel.split('/')[0]}`);
+      await p.locator('[data-key-path]').first().waitFor({ state: 'detached' });
+      if (ziel.includes('/')) await p.goto(`${basis}${ordner}/admin/#/collections/${ziel}`);
+    };
+    const seite = p.frameLocator('iframe');
+    const feld = (name) => p.getByRole('textbox', { name }).first();
+    const speichern = async () => { await p.getByRole('button', { name: 'Speichern', exact: true }).click(); await p.getByText('Eintrag gespeichert').first().waitFor(); };
+
+    await gehe('team');
+    await p.locator('.eintrag.team').nth(readdirSync(new URL('../src/inhalte/team', import.meta.url)).length - 1).waitFor();
+    await gehe('projekte/entries/uve-windpark');
+    await seite.locator('dd[data-cms-feld="fakten.1.wert"]').click(); // Klick in der Vorschau öffnet das Feld
+    await p.waitForFunction(() => document.activeElement?.closest('[data-key-path]')?.dataset.keyPath === 'fakten.1.wert');
+    await feld(/^Titel/).fill('Testtitel');
+    await seite.getByRole('heading', { level: 1, name: 'Testtitel' }).waitFor();
+    await speichern();
+    await gehe('projekte');
+    await p.locator('.eintrag', { hasText: 'Testtitel' }).waitFor();
+    await gehe('projekte/new'); // Neues Projekt: Vorschau entsteht aus einer vorhandenen Seite
+    await feld(/^Titel/).fill('Neues Projekt');
+    await seite.getByRole('heading', { level: 1, name: 'Neues Projekt' }).waitFor();
+    await gehe('team/new');
+    await feld(/Vor- und Nachname/).fill('Neue Person');
+    await seite.getByRole('heading', { name: 'Neue Person' }).first().waitFor();
+    for (const name of ['startseite', 'unternehmen', 'impressum', 'datenschutz']) {
+      await gehe(`seiten/entries/${name}`);
+      await feld(/^Titel/).fill(`Titel ${name}`);
+      await seite.getByRole('heading', { level: 1, name: `Titel ${name}` }).waitFor();
+    }
+  }),
 ];
 await Promise.all(Array.from({ length: 6 }, async () => { while (aufgaben.length) await aufgaben.shift()(); }));
 await browser.close();

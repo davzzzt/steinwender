@@ -15,30 +15,28 @@ const d = e.data;
 const { Content } = await render(e);
 ---
 
-<Basis titel={d.titel} beschreibung={`${d.kurz} ${d.ort}, ${d.zeitraum}.`} bild={`/og/${e.id}.png`} pfad={[{ name: 'Referenzen', url: '/referenzen/' }, { name: d.titel, url: `/referenzen/${e.id}/` }]}>
+<Basis titel={d.titel} beschreibung={`${d.kurz} ${d.ort}, ${d.zeitraum}.`} bild={`/og/${e.id}.png`} pfad={[{ name: 'Referenzen', url: '/referenzen/' }, { name: d.titel, url: `/referenzen/${e.id}/` }]} von={`projekte/${e.id}`}>
   <header class="innen">
     <div class="kopfteil">
       <p><a class="textlink zurueck" href="/referenzen/">Alle Referenzen</a></p>
-      <h1>{trennen(d.titel)}</h1>
-      <p class="vorspann">{d.kurz}</p>
+      <h1 data-cms="titel">{trennen(d.titel)}</h1>
+      <p class="vorspann" data-cms="kurz">{d.kurz}</p>
     </div>
-    <figure>
+    <figure data-cms-bild="bild" data-cms-ersatz={`/grafik/karte/${e.id}.svg`}>
       {d.bild ? <Image src={d.bild} alt={d.bildtext ?? ''} widths={[800, 1200, 1800]} sizes="(min-width: 900px) 55vw, 100vw" loading="eager" /> : <img src={`/grafik/karte/${e.id}.svg`} alt="" width="1200" height="800" />}
-      {d.bild && d.bildtext && <figcaption class="leise">{d.bildtext}</figcaption>}
+      <figcaption class="leise" hidden={!d.bild || !d.bildtext} data-cms="bildtext" data-cms-wenn="bild bildtext">{d.bildtext}</figcaption>
     </figure>
   </header>
-  {d.fakten.length > 0 && (
-    <div class="fakten"><dl class="innen">{d.fakten.map((f) => <div><dt>{f.bezeichnung}</dt><dd>{f.wert}</dd></div>)}</dl></div>
-  )}
+  <div class="fakten" hidden={!d.fakten.length} data-cms-wenn="fakten"><dl class="innen" data-cms-liste="fakten">{(d.fakten.length ? d.fakten : [{ bezeichnung: '', wert: '' }]).map((f) => <div><dt data-cms="bezeichnung">{f.bezeichnung}</dt><dd data-cms="wert">{f.wert}</dd></div>)}</dl></div>
   <div class="innen band inhalt">
-    <div class="prosa"><Content /></div>
+    <div class="prosa" data-cms="body" data-cms-art="markdown"><Content /></div>
     <aside>
       <dl>
-        <div><dt>Ort</dt><dd>{d.ort}</dd></div>
-        <div><dt>Zeitraum</dt><dd>{d.zeitraum}</dd></div>
-        {d.auftraggeber && <div><dt>Auftraggeber</dt><dd>{d.auftraggeber}</dd></div>}
-        {d.leistungen.length > 0 && <div><dt>Leistungen</dt><dd><ul>{d.leistungen.map((x) => <li>{x}</li>)}</ul></dd></div>}
-        <div><dt>Fachbereiche</dt><dd><ul>{d.bereiche.map((b) => <li class="bereich"><Farbpunkt id={b} /><a href={`/leistungen/${b}/`}>{trennen(bereiche[b].kurz)}</a></li>)}</ul></dd></div>
+        <div><dt>Ort</dt><dd data-cms="ort">{d.ort}</dd></div>
+        <div><dt>Zeitraum</dt><dd data-cms="zeitraum">{d.zeitraum}</dd></div>
+        <div hidden={!d.auftraggeber} data-cms-wenn="auftraggeber"><dt>Auftraggeber</dt><dd data-cms="auftraggeber">{d.auftraggeber}</dd></div>
+        <div hidden={!d.leistungen.length} data-cms-wenn="leistungen"><dt>Leistungen</dt><dd><ul data-cms-liste="leistungen">{(d.leistungen.length ? d.leistungen : ['']).map((x) => <li data-cms="">{x}</li>)}</ul></dd></div>
+        <div><dt>Fachbereiche</dt><dd><ul data-cms-liste="bereiche">{d.bereiche.map((b) => <li class="bereich" data-cms="" data-cms-art="bereich"><Farbpunkt id={b} /><a href={`/leistungen/${b}/`}>{trennen(bereiche[b].kurz)}</a></li>)}</ul></dd></div>
       </dl>
     </aside>
   </div>

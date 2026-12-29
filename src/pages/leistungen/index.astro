@@ -9,11 +9,11 @@ const l = await leistungen();
   <div class="innen kopfteil"><h1>Leistungen</h1><p class="vorspann">Sechs Fachbereiche, die einzeln oder gemeinsam an Ihrem Projekt arbeiten.</p></div>
   <ul class="innen">
     {l.map((e) => (
-      <li class="auf">
+      <li class="auf" data-cms-von={`leistungen/${e.id}`}>
         <img src={`/grafik/zone/${e.id}.svg`} alt="" width="493" height="370" loading="lazy" />
         <div>
-          <h2><a href={`/leistungen/${e.id}/`}>{trennen(e.data.titel)}</a></h2>
-          <p>{e.data.einleitung}</p>
+          <h2><a href={`/leistungen/${e.id}/`} data-cms="titel">{trennen(e.data.titel)}</a></h2>
+          <p data-cms="einleitung">{e.data.einleitung}</p>
           <p class="liste">{e.data.leistungen.slice(0, 4).map((x) => <span>{x}</span>)}</p>
         </div>
       </li>
