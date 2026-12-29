@@ -39,8 +39,10 @@ export function zeichen({ feld = farben.steinrot, innen = farben.weiss } = {}) {
   return `${KOPF} viewBox="0 0 100 100"><path fill="${feld}" d="M0 0H100V100H0Z"/><path fill="${innen}" transform="translate(${(10 - s.l * k).toFixed(2)} ${(50 - ((s.o + s.u) / 2) * k).toFixed(2)}) scale(${k.toFixed(4)})" d="${s.d}"/></svg>`;
 }
 
-// Rote Fläche mit angeschnittenem, übergroßem Kürzel Ton in Ton, für Kapitel, Umschläge und Kartenrückseiten
-export function flaeche(b, h, { feld = farben.steinrot, ton = '#96182A', breite = 1.05 } = {}) {
-  const s = sp(), k = (b * breite) / (s.r - s.l);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${b} ${h}" width="${b}" height="${h}"><rect width="${b}" height="${h}" fill="${feld}"/><path fill="${ton}" transform="translate(${(b * 0.12 - s.l * k).toFixed(1)} ${(h * 1.1 - s.u * k).toFixed(1)}) scale(${k.toFixed(3)})" d="${s.d}"/></svg>`;
+// Rote Fläche mit übergroßem Kürzel Ton in Ton, für Kapitel, Umschläge und Kartenrückseiten.
+// Alle drei Zeichen sind in voller Breite zu sehen, nur der untere Rand schneidet sie leicht an.
+export function flaeche(b, h, { feld = farben.steinrot, ton = '#96182A', rand = 0.1 } = {}) {
+  const s = sp(), k = (b * (1 - 2 * rand)) / (s.r - s.l);
+  const unten = h + (s.u - s.o) * k * 0.1;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${b} ${h}" width="${b}" height="${h}"><rect width="${b}" height="${h}" fill="${feld}"/><path fill="${ton}" transform="translate(${(b * rand - s.l * k).toFixed(1)} ${(unten - s.u * k).toFixed(1)}) scale(${k.toFixed(3)})" d="${s.d}"/></svg>`;
 }
