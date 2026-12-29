@@ -1,3 +1,3 @@
 import { svg } from '../lib/antwort';
 import { zeichen } from '../../marke/logo.mjs';
-export const GET = () => svg(zeichen());
+export const GET = () => svg(zeichen({ rand: 3 }));

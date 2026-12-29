@@ -33,10 +33,10 @@ export function kuerzel({ feld = farben.steinrot, innen = farben.weiss } = {}) {
   return `${KOPF} viewBox="0 0 ${w} 100"><path fill="${feld}" d="M0 0H${w}V100H0Z"/><path fill="${innen}" transform="translate(${(rand - s.l).toFixed(1)} ${(50 - (s.o + s.u) / 2).toFixed(1)})" d="${s.d}"/></svg>`;
 }
 
-// Quadratisches Zeichen für Favicon und Profilbilder
-export function zeichen({ feld = farben.steinrot, innen = farben.weiss } = {}) {
-  const s = sp(), k = 80 / (s.r - s.l);
-  return `${KOPF} viewBox="0 0 100 100"><path fill="${feld}" d="M0 0H100V100H0Z"/><path fill="${innen}" transform="translate(${(10 - s.l * k).toFixed(2)} ${(50 - ((s.o + s.u) / 2) * k).toFixed(2)}) scale(${k.toFixed(4)})" d="${s.d}"/></svg>`;
+// Quadratisches Zeichen für Profilbilder und Favicon. rand: Abstand links und rechts in Prozent
+export function zeichen({ feld = farben.steinrot, innen = farben.weiss, rand = 10 } = {}) {
+  const s = sp(), k = (100 - 2 * rand) / (s.r - s.l);
+  return `${KOPF} viewBox="0 0 100 100"><path fill="${feld}" d="M0 0H100V100H0Z"/><path fill="${innen}" transform="translate(${(rand - s.l * k).toFixed(2)} ${(50 - ((s.o + s.u) / 2) * k).toFixed(2)}) scale(${k.toFixed(4)})" d="${s.d}"/></svg>`;
 }
 
 // Rote Fläche mit übergroßem Kürzel Ton in Ton, für Kapitel, Umschläge und Kartenrückseiten.
