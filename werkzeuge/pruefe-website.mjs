@@ -12,7 +12,7 @@ const ordner = (process.env.BASIS ?? '').replace(/\/$/, '');
 const fehler = [];
 const axeFunde = new Map(); // je Regel gesammelt, sonst wird die Ausgabe unlesbar
 const pruefe = (ok, text) => ok || fehler.push(text);
-const typ = { '.html': 'text/html', '.svg': 'image/svg+xml', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'text/xml', '.txt': 'text/plain', '.webp': 'image/webp' };
+const typ = { '.html': 'text/html', '.svg': 'image/svg+xml', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'text/xml', '.txt': 'text/plain', '.webp': 'image/webp', '.yml': 'text/yaml' };
 const datei = (url) => {
   const pfad = decodeURIComponent(new URL(url, 'http://x').pathname);
   if (!pfad.startsWith(ordner + '/')) return null; // außerhalb der Website
@@ -114,6 +114,26 @@ const aufgaben = [
     await p.waitForTimeout(300);
     pruefe((await p.locator('.reihe').evaluate((e) => e.scrollLeft)) > 200 && !(await zurueck.isDisabled()), 'Projektreihe bewegt sich nicht');
   }),
+  // Nur in der Vorschau: Redaktion als Demo ohne Anmeldung
+  ...(ordner ? [() => mitSeite({ ...desktop, name: 'Redaktion' }, async (p) => {
+    const liste = async (name) => { await p.getByRole('link', { name, exact: true }).click(); await p.locator('main a[href*="/entries/"]').first().waitFor(); };
+    await p.goto(basis + ordner + '/admin/');
+    await liste('Team');
+    const personen = readdirSync(new URL('../src/inhalte/team', import.meta.url)).length;
+    pruefe((await p.locator('main a[href*="/entries/"]').count()) === Math.min(10, personen), 'Redaktion: Personen fehlen in der Liste');
+    await liste('Leistungen');
+    await p.locator('main a[href*="/entries/montangeologie"]').click();
+    await p.getByText('Stefan Probe').waitFor();
+    await p.getByText('Zurück zu allen').click();
+    await liste('Referenzprojekte');
+    await p.locator('main a[href*="/entries/renaturierung-musterbach"]').click();
+    await p.getByLabel('Titel', { exact: true }).fill('Testtitel');
+    await p.getByRole('button', { name: 'Veröffentlichen' }).click();
+    await p.getByRole('menuitem', { name: 'Jetzt veröffentlichen' }).click();
+    await p.getByText('Änderungen gespeichert').waitFor();
+    await p.getByText('Zurück zu allen').click();
+    await p.getByText('Testtitel').waitFor(); // Liste zeigt den neuen Stand
+  })] : []),
 ];
 await Promise.all(Array.from({ length: 6 }, async () => { while (aufgaben.length) await aufgaben.shift()(); }));
 await browser.close();

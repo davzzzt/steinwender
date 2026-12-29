@@ -2,6 +2,10 @@
 
 Projekte, Team, Leistungen und Seitentexte lassen sich im Browser bearbeiten, ohne Programmierkenntnisse. Die Oberfläche liegt unter `/admin/`.
 
+## Demo ansehen
+
+Auf der Vorschau bei GitHub Pages öffnet `/admin/` eine Demo mit den aktuellen Inhalten. Ein Konto ist nicht nötig. Änderungen bleiben nur im eigenen Browserfenster, die Website ändert sich nicht. Ein neues Fenster beginnt wieder mit dem Stand der Website.
+
 ## Lokal ausprobieren
 
 In zwei Terminals:

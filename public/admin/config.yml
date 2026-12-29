@@ -68,7 +68,7 @@ collections:
           - { name: bezeichnung, label: Bezeichnung, widget: string }
           - { name: wert, label: Wert, widget: string }
       - { name: leistungen, label: Unsere Leistungen, label_singular: Leistung, widget: list, required: false, field: { name: leistung, label: Leistung, widget: string } }
-      - { name: startseite, label: Auf der Startseite zeigen, widget: boolean, default: false, required: false, hint: Die ersten drei laut Reihenfolge werden gezeigt. }
+      - { name: startseite, label: Auf der Startseite zeigen, widget: boolean, default: false, required: false, hint: 'Diese Projekte stehen auf der Startseite vorne. Gezeigt werden insgesamt sechs.' }
       - { name: reihenfolge, label: Reihenfolge, widget: number, value_type: int, default: 100, hint: Kleine Zahlen stehen vorne. }
       - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, heading-two, bulleted-list, numbered-list], editor_components: [], modes: [rich_text] }
 

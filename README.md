@@ -39,7 +39,7 @@ Anleitungen: [Inhalte pflegen](docs/redaktion.md) und [Corporate Design verwende
 
 ## Vorschau auf GitHub Pages
 
-Jede Änderung auf `main` baut die Website neu und veröffentlicht sie unter `https://<konto>.github.io/<repository>/`. Dafür einmalig unter Settings, Pages, Source „GitHub Actions“ auswählen. Die Vorschau enthält das Redaktionssystem nicht, weil dort der Anmeldedienst fehlt.
+Jede Änderung auf `main` baut die Website neu und veröffentlicht sie unter `https://<konto>.github.io/<repository>/`. Dafür einmalig unter Settings, Pages, Source „GitHub Actions“ auswählen. Das Redaktionssystem läuft dort unter `/admin/` als Demo ohne Anmeldung: Man kann alles ausprobieren, die Website ändert sich dabei nicht.
 
 ## Vor dem Start
 
