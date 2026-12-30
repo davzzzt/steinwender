@@ -2,7 +2,7 @@
 # Adresse der Website und Unterordner ergänzt src/pages/admin/config.yml.ts beim Bauen.
 backend:
   name: github
-  repo: davzzzt/steinwendner
+  repo: davzzzt/steinwender
   branch: main
   commit_messages:
     create: 'Inhalt: {{collection}} „{{slug}}“ angelegt'

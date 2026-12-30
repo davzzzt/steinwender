@@ -1,6 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
 
-// Liegt die Website in einem Unterordner (GitHub Pages: /steinwendner/), bekommen alle internen Adressen
+// Liegt die Website in einem Unterordner (GitHub Pages: /steinwender/), bekommen alle internen Adressen
 // diesen Ordner vorangestellt. Das gilt auch für Links, die in der Redaktion geschrieben wurden.
 const basis = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const onRequest = defineMiddleware(async (_, weiter) => {
